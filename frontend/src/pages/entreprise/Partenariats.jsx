@@ -1,0 +1,442 @@
+import { useState, useEffect } from 'react'
+import {
+  Container,
+  Typography,
+  Box,
+  Paper,
+  Grid,
+  Card,
+  CardContent,
+  Button,
+  TextField,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Avatar,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  InputAdornment,
+  Tabs,
+  Tab,
+  Chip,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow
+} from '@mui/material'
+import SearchIcon from '@mui/icons-material/Search'
+import PeopleIcon from '@mui/icons-material/People'
+import HandshakeIcon from '@mui/icons-material/Handshake'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import CancelIcon from '@mui/icons-material/Cancel'
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
+import { api } from '../../services/api'
+
+const Partenariats = ({ user }) => {
+  const [tabValue, setTabValue] = useState(0)
+  const [openDialog, setOpenDialog] = useState(false)
+  const [influenceurs, setInfluenceurs] = useState([])
+  const [partenariats, setPartenariats] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [selectedInfluenceur, setSelectedInfluenceur] = useState(null)
+  const [formData, setFormData] = useState({
+    typeCommission: 'pourcentage',
+    valeurCommission: 1,
+    nombreUtilisations: 20,
+    duree: 6,
+    offre: ''
+  })
+  const [offres, setOffres] = useState([])
+
+  useEffect(() => {
+    fetchInfluenceurs()
+    fetchPartenariats()
+    fetchOffres()
+  }, [])
+
+  const fetchInfluenceurs = async () => {
+    try {
+      setLoading(true)
+      const response = await fetch('http://192.168.43.35:8000/api/influenceurs/', {
+        headers: {
+          'Authorization': `Bearer ${JSON.parse(localStorage.getItem('user')).access}`
+        }
+      })
+      const data = await response.json()
+      setInfluenceurs(Array.isArray(data) ? data : data.results || [])
+    } catch (err) {
+      console.error('Erreur:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchPartenariats = async () => {
+    try {
+      const data = await api.getPartenariats()
+      setPartenariats(Array.isArray(data) ? data : data.results || [])
+    } catch (err) {
+      console.error('Erreur:', err)
+    }
+  }
+
+  const fetchOffres = async () => {
+    try {
+      const data = await api.getOffres()
+      setOffres(Array.isArray(data) ? data : data.results || [])
+    } catch (err) {
+      console.error('Erreur:', err)
+    }
+  }
+
+  const handleProposerPartenariat = (influenceur) => {
+    setSelectedInfluenceur(influenceur)
+    setOpenDialog(true)
+  }
+
+  const handleSubmit = async () => {
+    try {
+      if (!formData.offre) {
+        alert('Veuillez sélectionner une offre')
+        return
+      }
+      
+      const today = new Date()
+      const dateFin = new Date(today)
+      dateFin.setMonth(dateFin.getMonth() + parseInt(formData.duree))
+      
+      const partenariatData = {
+        influenceur: selectedInfluenceur.id,
+        type_commission: formData.typeCommission,
+        valeur_commission: parseFloat(formData.valeurCommission),
+        offre: parseInt(formData.offre),
+        date_debut: today.toISOString().split('T')[0],
+        date_fin: dateFin.toISOString().split('T')[0]
+      }
+      
+      if (formData.typeCommission === 'montant_fixe') {
+        partenariatData.nombre_utilisations = parseInt(formData.nombreUtilisations)
+      }
+      
+      await api.createPartenariat(partenariatData)
+      alert('Partenariat proposé avec succès !')
+      setOpenDialog(false)
+      setFormData({
+        typeCommission: 'pourcentage',
+        valeurCommission: 1,
+        nombreUtilisations: 20,
+        duree: 6,
+        offre: ''
+      })
+      fetchPartenariats()
+    } catch (err) {
+      alert('Erreur lors de la proposition')
+      console.error(err)
+    }
+  }
+
+  const handleUpdateStatut = async (id, statut) => {
+    try {
+      await api.updatePartenariat(id, { statut })
+      alert('Statut mis à jour')
+      fetchPartenariats()
+    } catch (err) {
+      alert('Erreur lors de la mise à jour')
+    }
+  }
+
+  const getStatutChip = (statut) => {
+    const config = {
+      en_cours: { label: 'En cours', color: 'success', icon: <CheckCircleIcon /> },
+      demande: { label: 'Demandé', color: 'warning', icon: <HourglassEmptyIcon /> },
+      annule: { label: 'Refusé', color: 'error', icon: <CancelIcon /> },
+      termine: { label: 'Terminé', color: 'default', icon: <CancelIcon /> }
+    }
+    const { label, color, icon } = config[statut] || config.demande
+    return <Chip label={label} color={color} size="small" icon={icon} />
+  }
+
+  const filteredInfluenceurs = influenceurs.filter(inf => 
+    inf.user?.nom?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    inf.user?.prenom?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    inf.pseudo?.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  return (
+    <Box sx={{ pt: 2 }}>
+      <Container maxWidth="lg">
+          <Typography variant="h4" align="center" gutterBottom sx={{ mb: 3 }}>
+            Partenariats
+          </Typography>
+
+          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
+            <Tab label="Mes Partenariats" />
+            <Tab label="Proposer un partenariat" />
+          </Tabs>
+
+          {tabValue === 0 && (
+            <Box>
+              <TableContainer>
+                <Table>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Influenceur</TableCell>
+                      <TableCell>Type Commission</TableCell>
+                      <TableCell>Valeur</TableCell>
+                      <TableCell>Offre</TableCell>
+                      <TableCell>Statut</TableCell>
+                      <TableCell>Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {partenariats.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6} align="center">
+                          Aucun partenariat
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      partenariats.map((p) => (
+                        <TableRow key={p.id}>
+                          <TableCell>{p.influenceur_pseudo || 'N/A'}</TableCell>
+                          <TableCell>
+                            {p.type_commission === 'pourcentage' ? 'Pourcentage' : 'Montant fixe'}
+                          </TableCell>
+                          <TableCell>
+                            {p.type_commission === 'pourcentage' 
+                              ? `${p.valeur_commission}% par utilisation` 
+                              : `${p.valeur_commission} FCFA pour ${p.nombre_utilisations} utilisations`}
+                          </TableCell>
+                          <TableCell> {`Réduction de ${p.offre}% sur tous les articles`} </TableCell>
+                          <TableCell>{getStatutChip(p.statut)}</TableCell>
+                          <TableCell>
+                            {p.statut === 'en_cours' && (
+                              <Button 
+                                size="small" 
+                                variant="outlined" 
+                                color="error"
+                                onClick={() => handleUpdateStatut(p.id, 'termine')}
+                              >
+                                Arrêter le partenariat
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Box>
+          )}
+
+          {tabValue === 1 && (
+            <Box>
+              <TextField
+                fullWidth
+                placeholder="Rechercher un influenceur..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                sx={{ mb: 4 }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon />
+                    </InputAdornment>
+                  )
+                }}
+              />
+
+              {loading ? (
+                <Typography align="center" sx={{ py: 4 }}>Chargement...</Typography>
+              ) : filteredInfluenceurs.length === 0 ? (
+                <Typography align="center" sx={{ py: 4 }}>Aucun influenceur trouvé</Typography>
+              ) : (
+                <Grid container spacing={3}>
+                  {filteredInfluenceurs.map((influenceur) => (
+                    <Grid item xs={12} sm={6} md={4} key={influenceur.id}>
+                      <Card 
+                        sx={{ 
+                          height: '100%',
+                          border: '2px solid #e5e7eb',
+                          borderRadius: 2,
+                          transition: 'all 0.3s ease',
+                          '&:hover': {
+                            transform: 'translateY(-4px)',
+                            boxShadow: '0 12px 24px rgba(0,0,0,0.1)',
+                            borderColor: '#059669'
+                          }
+                        }}
+                      >
+                        <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                          <Avatar
+                            src={influenceur.user?.photo}
+                            sx={{ 
+                              width: 100, 
+                              height: 100, 
+                              mx: 'auto', 
+                              mb: 2,
+                              bgcolor: '#059669'
+                            }}
+                          >
+                            {influenceur.pseudo?.[0] || influenceur.user?.prenom?.[0] || 'I'}
+                          </Avatar>
+                          
+                          <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
+                            {influenceur.pseudo || `${influenceur.user?.prenom} ${influenceur.user?.nom}`}
+                          </Typography>
+                          
+                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+                            <PeopleIcon sx={{ fontSize: 20, color: '#6b7280', mr: 0.5 }} />
+                            <Typography variant="body2" color="text.secondary">
+                              {influenceur.abonnes?.toLocaleString() || 0} abonnés
+                            </Typography>
+                          </Box>
+                          
+                          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                            {influenceur.plateforme || 'Plateforme'}
+                          </Typography>
+                          
+                          <Button
+                            variant="contained"
+                            fullWidth
+                            startIcon={<HandshakeIcon />}
+                            sx={{ 
+                              bgcolor: '#059669',
+                              '&:hover': { bgcolor: '#047857' }
+                            }}
+                            onClick={() => handleProposerPartenariat(influenceur)}
+                          >
+                            Proposer un partenariat
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+            </Box>
+          )}
+        
+      </Container>
+
+      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          Proposer un partenariat à {selectedInfluenceur?.pseudo || selectedInfluenceur?.user?.prenom}
+        </DialogTitle>
+        <DialogContent>
+          <Box component="form" sx={{ mt: 2 }}>
+            <FormControl fullWidth margin="normal">
+              <InputLabel>Type de commission</InputLabel>
+              <Select
+                value={formData.typeCommission}
+                label="Type de commission"
+                onChange={(e) => setFormData({...formData, typeCommission: e.target.value})}
+              >
+                <MenuItem value="pourcentage">Pourcentage par utilisation</MenuItem>
+                <MenuItem value="montant_fixe">Montant fixe</MenuItem>
+              </Select>
+            </FormControl>
+
+            {formData.typeCommission === 'pourcentage' ? (
+              <FormControl fullWidth margin="normal">
+                <InputLabel>Pourcentage par utilisation</InputLabel>
+                <Select
+                  value={formData.valeurCommission}
+                  label="Pourcentage par utilisation"
+                  onChange={(e) => setFormData({...formData, valeurCommission: e.target.value})}
+                >
+                  {[1, 2, 3, 5, 10, 15, 20].map(val => (
+                    <MenuItem key={val} value={val}>{val}% par utilisation</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            ) : (
+              <>
+                <TextField
+                  fullWidth
+                  label="Montant (FCFA)"
+                  type="number"
+                  margin="normal"
+                  value={formData.valeurCommission}
+                  onChange={(e) => setFormData({...formData, valeurCommission: e.target.value})}
+                  placeholder="Ex: 5000"
+                  inputProps={{ min: 0, step: 100 }}
+                />
+                <FormControl fullWidth margin="normal">
+                  <InputLabel>Nombre d'utilisations</InputLabel>
+                  <Select
+                    value={formData.nombreUtilisations}
+                    label="Nombre d'utilisations"
+                    onChange={(e) => setFormData({...formData, nombreUtilisations: e.target.value})}
+                  >
+                    {[10, 20, 30, 50, 100].map(val => (
+                      <MenuItem key={val} value={val}>{val} utilisations</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </>
+            )}
+
+            <FormControl fullWidth margin="normal">
+              <InputLabel>Durée du partenariat</InputLabel>
+              <Select
+                value={formData.duree}
+                label="Durée du partenariat"
+                onChange={(e) => setFormData({...formData, duree: e.target.value})}
+              >
+                <MenuItem value={1}>1 mois</MenuItem>
+                <MenuItem value={3}>3 mois</MenuItem>
+                <MenuItem value={6}>6 mois</MenuItem>
+                <MenuItem value={12}>1 an</MenuItem>
+                <MenuItem value={24}>2 ans</MenuItem>
+                <MenuItem value={60}>5 ans</MenuItem>
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth margin="normal" required>
+              <InputLabel>Offre</InputLabel>
+              <Select
+                value={formData.offre}
+                label="Offre"
+                onChange={(e) => setFormData({...formData, offre: e.target.value})}
+              >
+                {offres.map(offre => (
+                  <MenuItem key={offre.id} value={offre.id}>
+                    {offre.nom} sur tous les articles
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 2, p: 2, bgcolor: '#f0f9ff', borderRadius: 1 }}>
+              {formData.typeCommission === 'pourcentage' ? (
+                <strong>{formData.valeurCommission}% de commission sur chaque utilisation</strong>
+              ) : (
+                <strong>{formData.valeurCommission.toLocaleString()} FCFA pour {formData.nombreUtilisations} utilisations</strong>
+              )}
+            </Typography>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenDialog(false)}>Annuler</Button>
+          <Button 
+            onClick={handleSubmit}
+            variant="contained"
+            sx={{ bgcolor: '#059669' }}
+          >
+            Proposer le partenariat
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  )
+}
+
+export default Partenariats
