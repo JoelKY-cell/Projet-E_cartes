@@ -1,2 +1,5 @@
 .vscode/settings.json
 __pycache___
+*.pyc
+.env
+.DS_Store
