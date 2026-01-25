@@ -286,7 +286,7 @@ export const api = {
   
   getCartesInfluenceurs: async () => {
     const token = getToken()
-    const response = await fetch(`${API_URL}/cartes-influenceurs/`, {
+    const response = await fetch(`${API_URL}/cartes-influenceurs/disponibles/`, {
       headers: { 
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
@@ -298,8 +298,15 @@ export const api = {
   // ============ CARTES DISPONIBLES (POUR CLIENTS) ============
   
   getCartesDisponibles: async () => {
-    // Les clients voient tous les templates actifs
-    return api.getCartesTemplates()
+    // Les clients voient les templates d'entreprises (sans partenariat)
+    const token = getToken()
+    const response = await fetch(`${API_URL}/cartes-templates/disponibles/`, {
+      headers: { 
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    return handleResponse(response)
   },
 
   // ============ TRANSACTIONS ============
@@ -529,32 +536,50 @@ export const api = {
   
   getStatistiquesInfluenceur: async () => {
     const token = getToken()
-    try {
-      const response = await fetch(`${API_URL}/statistiques/influenceur/`, {
-        headers: { 
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      })
-      if (response.status === 404) {
-        // Retourner des stats vides si l'endpoint n'existe pas
-        return {
-          totalScans: 0,
-          totalCommission: 0,
-          tauxConversion: 0,
-          cartes: []
-        }
+    const response = await fetch(`${API_URL}/statistiques/influenceur/`, {
+      headers: { 
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
       }
-      return handleResponse(response)
-    } catch (error) {
-      // Retourner des stats vides en cas d'erreur
-      return {
-        totalScans: 0,
-        totalCommission: 0,
-        tauxConversion: 0,
-        cartes: []
+    })
+    return handleResponse(response)
+  },
+
+  getTopClientsInfluenceur: async () => {
+    const token = getToken()
+    const response = await fetch(`${API_URL}/top-clients/influenceur/`, {
+      headers: { 
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
       }
-    }
+    })
+    return handleResponse(response)
+  },
+
+  // ============ STATISTIQUES ENTREPRISE ============
+  
+  getStatistiquesEntreprise: async () => {
+    const token = getToken()
+    const response = await fetch(`${API_URL}/statistiques/entreprise/`, {
+      headers: { 
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    return handleResponse(response)
+  },
+
+  // ============ HISTORIQUE CLIENT ============
+  
+  getHistorique: async () => {
+    const token = getToken()
+    const response = await fetch(`${API_URL}/historique/client/`, {
+      headers: { 
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    return handleResponse(response)
   },
 
   // ============ VALIDER CARTE (SCANNER) ============

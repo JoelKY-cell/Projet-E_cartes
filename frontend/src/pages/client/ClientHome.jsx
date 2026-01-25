@@ -18,7 +18,7 @@ import {
 import ShoppingBagIcon from '@mui/icons-material/ShoppingBag'
 import LoyaltyIcon from '@mui/icons-material/Loyalty'
 import HistoryIcon from '@mui/icons-material/History'
-import QrCodeIcon from '@mui/icons-material/QrCode'
+import GroupIcon from '@mui/icons-material/Group'
 import StoreIcon from '@mui/icons-material/Store'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import api from '../../services/api'
@@ -54,13 +54,13 @@ const ClientHome = () => {
       buttonText: 'Explorer'
     },
     {
-      title: 'Mon QR Code',
-      description: 'Accédez rapidement à votre QR Code personnel pour vos transactions',
-      icon: QrCodeIcon,
+      title: 'Cartes influenceurs',
+      description: 'Découvrez les cartes exclusives proposées par vos influenceurs préférés',
+      icon: GroupIcon,
       color: '#dc2626',
       gradient: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)',
-      path: '/client/mon-qr-code',
-      buttonText: 'Voir mon QR'
+      path: '/client/cartes-influenceurs',
+      buttonText: 'Découvrir'
     },
     {
       title: 'Historique',
@@ -91,14 +91,24 @@ const ClientHome = () => {
       
       setUser(storedUser)
       
-      // Récupérer les cartes pour calculer les stats
+      // Récupérer les cartes et l'historique pour calculer les stats
       try {
         const cartes = await api.getCartes()
         const cartesArray = cartes?.results ? cartes.results : (Array.isArray(cartes) ? cartes : [])
+        
+        // Récupérer l'historique pour calculer les économies et le total
+        let totalEconomies = 0
+        try {
+          const historique = await api.getHistorique()
+          totalEconomies = historique?.total_economies || 0
+        } catch (histError) {
+          console.warn('Erreur lors du chargement de l\'historique:', histError)
+        }
+        
         setStats({
           totalCartes: cartesArray.length,
           cartesActives: cartesArray.filter(c => c.statut === 'active').length,
-          totalEconomies: 0
+          totalEconomies: totalEconomies
         })
       } catch (cartesError) {
         console.warn('Erreur lors du chargement des cartes:', cartesError)
@@ -163,7 +173,7 @@ const ClientHome = () => {
           {[
             { label: 'Mes cartes', value: stats.totalCartes, icon: ShoppingBagIcon, color: '#059669', bg: '#ecfdf5' },
             { label: 'Cartes actives', value: stats.cartesActives, icon: LoyaltyIcon, color: '#2563eb', bg: '#eff6ff' },
-            { label: 'Économies réalisées', value: `${stats.totalEconomies.toLocaleString()} FCFA`, icon: HistoryIcon, color: '#9333ea', bg: '#faf5ff' }
+            { label: 'Total des économies', value: `${stats.totalEconomies.toLocaleString()} FCFA`, icon: HistoryIcon, color: '#9333ea', bg: '#faf5ff' }
           ].map((stat, index) => (
             <Grid item xs={12} sm={6} md={4} key={index}>
               <Grow in timeout={800 + index * 200}>

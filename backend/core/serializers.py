@@ -132,6 +132,8 @@ class CarteClientSerializer(serializers.ModelSerializer):
     carte_template_nom = serializers.CharField(source='carte_template.nom', read_only=True)
     client_nom = serializers.CharField(source='client.user.get_full_name', read_only=True)
     entreprise_nom = serializers.CharField(source='carte_template.entreprise.nom_complet', read_only=True)
+    offre_nom = serializers.CharField(source='carte_template.offre.nom', read_only=True)
+    type = serializers.CharField(source='carte_template.type', read_only=True)
     is_expired = serializers.BooleanField(read_only=True)
     
     class Meta:
@@ -213,6 +215,7 @@ class ScanValidationSerializer(serializers.Serializer):
 class PartenariatSerializer(serializers.ModelSerializer):
     entreprise_nom = serializers.CharField(source='entreprise.nom_complet', read_only=True)
     influenceur_pseudo = serializers.CharField(source='influenceur.pseudo', read_only=True)
+    offre_nom = serializers.CharField(source='offre.nom', read_only=True)
     date_debut = serializers.DateField()
     date_fin = serializers.DateField(required=False, allow_null=True)
     

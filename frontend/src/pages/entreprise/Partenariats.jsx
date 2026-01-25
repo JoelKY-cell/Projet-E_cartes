@@ -40,6 +40,8 @@ import { api } from '../../services/api'
 const Partenariats = ({ user }) => {
   const [tabValue, setTabValue] = useState(0)
   const [openDialog, setOpenDialog] = useState(false)
+  const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
+  const [selectedPartenariat, setSelectedPartenariat] = useState(null)
   const [influenceurs, setInfluenceurs] = useState([])
   const [partenariats, setPartenariats] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -80,6 +82,7 @@ const Partenariats = ({ user }) => {
   const fetchPartenariats = async () => {
     try {
       const data = await api.getPartenariats()
+      console.log('Partenariats reçus:', data)
       setPartenariats(Array.isArray(data) ? data : data.results || [])
     } catch (err) {
       console.error('Erreur:', err)
@@ -98,6 +101,11 @@ const Partenariats = ({ user }) => {
   const handleProposerPartenariat = (influenceur) => {
     setSelectedInfluenceur(influenceur)
     setOpenDialog(true)
+  }
+
+  const handleVoirDetails = (partenariat) => {
+    setSelectedPartenariat(partenariat)
+    setOpenDetailsDialog(true)
   }
 
   const handleSubmit = async () => {
@@ -213,19 +221,18 @@ const Partenariats = ({ user }) => {
                               ? `${p.valeur_commission}% par utilisation` 
                               : `${p.valeur_commission} FCFA pour ${p.nombre_utilisations} utilisations`}
                           </TableCell>
-                          <TableCell> {`Réduction de ${p.offre}% sur tous les articles`} </TableCell>
+                          <TableCell>
+                            {p.offre_nom ? `Réduction de ${p.offre_nom} sur tous les articles` : 'N/A'}
+                          </TableCell>
                           <TableCell>{getStatutChip(p.statut)}</TableCell>
                           <TableCell>
-                            {p.statut === 'en_cours' && (
-                              <Button 
-                                size="small" 
-                                variant="outlined" 
-                                color="error"
-                                onClick={() => handleUpdateStatut(p.id, 'termine')}
-                              >
-                                Arrêter le partenariat
-                              </Button>
-                            )}
+                            <Button 
+                              size="small" 
+                              variant="outlined"
+                              onClick={() => handleVoirDetails(p)}
+                            >
+                              Détails
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))
@@ -326,6 +333,7 @@ const Partenariats = ({ user }) => {
         
       </Container>
 
+      {/* Dialog pour proposer un partenariat */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle>
           Proposer un partenariat à {selectedInfluenceur?.pseudo || selectedInfluenceur?.user?.prenom}
@@ -432,6 +440,77 @@ const Partenariats = ({ user }) => {
             sx={{ bgcolor: '#059669' }}
           >
             Proposer le partenariat
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Dialog pour voir les détails d'un partenariat */}
+      <Dialog open={openDetailsDialog} onClose={() => setOpenDetailsDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ pb: 1 }}>
+          Détails du partenariat
+        </DialogTitle>
+        <DialogContent sx={{ pt: 2 }}>
+          {selectedPartenariat && (
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <Typography variant="caption" color="text.secondary">Influenceur</Typography>
+                <Typography variant="body1" fontWeight="600">{selectedPartenariat.influenceur_pseudo || 'N/A'}</Typography>
+              </Grid>
+
+              <Grid item xs={6}>
+                <Typography variant="caption" color="text.secondary">Type de commission</Typography>
+                <Typography variant="body2">
+                  {selectedPartenariat.type_commission === 'pourcentage' ? 'Pourcentage' : 'Montant fixe'}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={6}>
+                <Typography variant="caption" color="text.secondary">Statut</Typography>
+                <Box sx={{ mt: 0.5 }}>
+                  {getStatutChip(selectedPartenariat.statut)}
+                </Box>
+              </Grid>
+
+              <Grid item xs={12}>
+                <Typography variant="caption" color="text.secondary">Valeur de la commission</Typography>
+                <Typography variant="body2">
+                  {selectedPartenariat.type_commission === 'pourcentage' 
+                    ? `${selectedPartenariat.valeur_commission}% par utilisation` 
+                    : `${selectedPartenariat.valeur_commission} FCFA pour ${selectedPartenariat.nombre_utilisations} utilisations`}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={12}>
+                <Typography variant="caption" color="text.secondary">Offre</Typography>
+                <Typography variant="body2">
+                  Réduction de {selectedPartenariat.offre_nom || 'N/A'} sur tous les articles
+                </Typography>
+              </Grid>
+
+              <Grid item xs={12}>
+                <Typography variant="caption" color="text.secondary">Durée du partenariat</Typography>
+                <Typography variant="body2">
+                  Du {selectedPartenariat.date_debut ? new Date(selectedPartenariat.date_debut).toLocaleDateString('fr-FR') : 'N/A'} au {selectedPartenariat.date_fin ? new Date(selectedPartenariat.date_fin).toLocaleDateString('fr-FR') : 'N/A'}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={12}>
+                <Paper sx={{ p: 2, bgcolor: '#f0f9ff', borderRadius: 1 }}>
+                  <Typography variant="body2" color="primary" fontWeight="600">
+                    {selectedPartenariat.type_commission === 'pourcentage' ? (
+                      `${selectedPartenariat.valeur_commission}% de commission sur chaque utilisation`
+                    ) : (
+                      `${selectedPartenariat.valeur_commission?.toLocaleString()} FCFA pour ${selectedPartenariat.nombre_utilisations} utilisations`
+                    )}
+                  </Typography>
+                </Paper>
+              </Grid>
+            </Grid>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setOpenDetailsDialog(false)} variant="contained">
+            Fermer
           </Button>
         </DialogActions>
       </Dialog>

@@ -1,0 +1,103 @@
+/* Ajustements responsive globaux pour mobile */
+
+@media (max-width: 600px) {
+  /* Ajustement des conteneurs principaux */
+  .MuiContainer-root {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Ajustement des Paper/Cards */
+  .MuiPaper-root {
+    padding: 12px !important;
+  }
+
+  /* Ajustement des typographies */
+  h1, .MuiTypography-h1 {
+    font-size: 1.75rem !important;
+  }
+
+  h2, .MuiTypography-h2 {
+    font-size: 1.5rem !important;
+  }
+
+  h3, .MuiTypography-h3 {
+    font-size: 1.25rem !important;
+  }
+
+  h4, .MuiTypography-h4 {
+    font-size: 1.1rem !important;
+  }
+
+  h5, .MuiTypography-h5 {
+    font-size: 1rem !important;
+  }
+
+  h6, .MuiTypography-h6 {
+    font-size: 0.9rem !important;
+  }
+
+  /* Ajustement des boutons */
+  .MuiButton-root {
+    padding: 6px 12px !important;
+    font-size: 0.875rem !important;
+  }
+
+  /* Ajustement des tableaux */
+  .MuiTable-root {
+    font-size: 0.75rem !important;
+  }
+
+  .MuiTableCell-root {
+    padding: 8px 4px !important;
+  }
+
+  /* Ajustement des grilles */
+  .MuiGrid-container {
+    margin: -8px !important;
+  }
+
+  .MuiGrid-item {
+    padding: 8px !important;
+  }
+
+  /* Ajustement des dialogs */
+  .MuiDialog-paper {
+    margin: 16px !important;
+    max-width: calc(100% - 32px) !important;
+  }
+
+  /* Ajustement des inputs */
+  .MuiTextField-root {
+    margin-top: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Masquer les éléments non essentiels sur mobile */
+  .hide-on-mobile {
+    display: none !important;
+  }
+
+  /* Ajustement des cartes de fidélité */
+  [class*="Card"] {
+    min-height: auto !important;
+  }
+
+  /* Ajustement des espacements */
+  .MuiBox-root {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Ajustements pour tablettes */
+  .MuiContainer-root {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  h3, .MuiTypography-h3 {
+    font-size: 1.5rem !important;
+  }
+}

@@ -74,6 +74,19 @@ const Cartes = ({ user }) => {
     }
   }
 
+  const getCardGradient = (type) => {
+    switch(type?.toLowerCase()) {
+      case 'standard':
+        return 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)'
+      case 'vip':
+        return 'linear-gradient(135deg, #1f2937 0%, #4b5563 100%)'
+      case 'premium':
+        return 'linear-gradient(135deg, #b45309 0%, #fbbf24 100%)'
+      default:
+        return 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)'
+    }
+  }
+
   const handleSubmit = async () => {
     try {
       const offreData = {
@@ -144,80 +157,105 @@ const Cartes = ({ user }) => {
             ) : (
               <Grid container spacing={3}>
                 {cartes.map((carte) => (
-                <Grid item xs={12} md={4} key={carte.id}>
-                  <Card 
+                <Grid item xs={12} sm={7} md={5} key={carte.id}>
+                  <Box 
                     sx={{ 
-                      height: '100%', 
-                      border: '2px solid #059669',
-                      borderRadius: 2,
-                      boxShadow: '0 4px 6px rgba(5, 150, 105, 0.1)'
+                      position: 'relative',
+                      height: 250,
+                      borderRadius: 3,
+                      background: getCardGradient(carte.type),
+                      boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
+                      p: 3,
+                      color: 'white',
+                      overflow: 'hidden'
                     }}
                   >
-                    <CardContent sx={{ position: 'relative' }}>
-                      <Box sx={{ 
-                        position: 'absolute', 
-                        top: 16, 
-                        right: 16,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5
-                      }}>
-                        <QrCodeIcon sx={{ color: '#059669', fontSize: 20 }} />
-                      </Box>
-                      
-                      <Box sx={{ 
-                        position: 'absolute', 
-                        bottom: 16, 
-                        left: 16
-                      }}>
-                        <IconButton
+                    {/* Cercles décoratifs */}
+                    <Box sx={{ 
+                      position: 'absolute',
+                      width: 300,
+                      height: 300,
+                      borderRadius: '50%',
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      top: -100,
+                      right: -100
+                    }} />
+                    <Box sx={{ 
+                      position: 'absolute',
+                      width: 200,
+                      height: 200,
+                      borderRadius: '50%',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      bottom: -50,
+                      left: -50
+                    }} />
+
+                    {/* QR Code */}
+                    <Box sx={{ 
+                      position: 'absolute',
+                      top: 20,
+                      right: 20,
+                      bgcolor: 'white',
+                      borderRadius: 2,
+                      p: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <QrCodeIcon sx={{ color: '#000', fontSize: 40 }} />
+                    </Box>
+
+                    {/* Bouton supprimer en bas à droite */}
+                    <IconButton
+                      size="small"
+                      onClick={() => handleDelete(carte.id)}
+                      sx={{ 
+                        position: 'absolute',
+                        bottom: 20,
+                        right: 20,
+                        bgcolor: 'rgba(255, 255, 255, 0.2)',
+                        '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.3)' },
+                        zIndex: 2
+                      }}
+                    >
+                      <DeleteIcon sx={{ fontSize: 18, color: 'white' }} />
+                    </IconButton>
+
+                    {/* Contenu de la carte */}
+                    <Box sx={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                      <Box>
+                        <Chip 
+                          label={carte.statut === 'active' ? 'Active' : 'Inactive'} 
+                          color={carte.statut === 'active' ? 'success' : 'default'}
                           size="small"
-                          onClick={() => handleDelete(carte.id)}
-                          sx={{ 
-                            bgcolor: '#fee2e2',
-                            '&:hover': { bgcolor: '#fecaca' }
-                          }}
-                        >
-                          <DeleteIcon sx={{ fontSize: 18, color: '#dc2626' }} />
-                        </IconButton>
-                      </Box>
-                      <Chip 
-                        label={carte.statut === 'active' ? 'Active' : 'Inactive'} 
-                        color={carte.statut === 'active' ? 'success' : 'default'}
-                        size="small"
-                        sx={{ mb: 2 }}
-                      />
-                      
-                      <Box sx={{ 
-                        display: 'flex', 
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        height: 120,
-                        mt: 2
-                      }}>
-                        <Typography variant="h5" align="center" color="primary" sx={{ fontWeight: 600 }}>
+                          sx={{ mb: 2 }}
+                        />
+                        <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
                           Carte {carte.type}
                         </Typography>
-                        <Typography variant="body2" align="center" sx={{ mt: 1, color: '#6b7280' }}>
+                        <Typography variant="body2" sx={{ opacity: 0.9 }}>
                           {carte.offre_nom || 'Offre'} sur tous les articles
                         </Typography>
-                        <Box sx={{ 
-                          mt: 2, 
-                          bgcolor: '#059669', 
-                          color: 'white', 
-                          px: 3, 
-                          py: 1, 
-                          borderRadius: 2,
-                          fontWeight: 'bold'
-                        }}>
-                          <Typography variant="h6" align="center">
+                      </Box>
+
+                      {/* Numéro de carte */}
+                      <Typography variant="h5" sx={{ letterSpacing: 4, fontWeight: 500, my: 2 }}>
+                        •••• •••• •••• {carte.id.toString().padStart(4, '0')}
+                      </Typography>
+
+                      {/* Informations bas de carte */}
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                        <Box>
+                          <Typography variant="caption" sx={{ opacity: 0.7, textTransform: 'uppercase', fontSize: '0.65rem' }}>
+                            Prix
+                          </Typography>
+                          <Typography variant="h6" sx={{ fontWeight: 700 }}>
                             {carte.prix ? `${carte.prix.toLocaleString()} FCFA` : 'Prix non défini'}
                           </Typography>
                         </Box>
                       </Box>
-                    </CardContent>
-                  </Card>
+                    </Box>
+                  </Box>
                 </Grid>
                 ))}
               </Grid>

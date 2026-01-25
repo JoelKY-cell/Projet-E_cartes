@@ -157,7 +157,6 @@ function App() {
                 </Routes>
               </Suspense>
             </div>
-            <Footer />
           </div>
         </div>
       ) : (

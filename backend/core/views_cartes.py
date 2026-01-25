@@ -59,6 +59,29 @@ class CarteTemplateViewSet(viewsets.ModelViewSet):
                 raise PermissionError("Profil entreprise non trouvé")
         else:
             raise PermissionError("Seules les entreprises peuvent créer des modèles de cartes")
+    
+    @action(detail=False, methods=['get'])
+    def disponibles(self, request):
+        """Retourne les cartes d'entreprises disponibles (sans partenariat)"""
+        from .models import Partenariat
+        
+        # Récupérer toutes les cartes actives
+        cartes = CarteTemplate.objects.filter(statut='active')
+        
+        # Exclure les cartes créées via partenariat
+        # (celles dont le nom contient "Partenariat" ou qui sont liées à un partenariat actif)
+        partenariats_actifs = Partenariat.objects.filter(statut='en_cours').values_list('entreprise_id', 'offre_id')
+        
+        # Filtrer les cartes qui ne sont pas issues de partenariats
+        cartes_entreprises = cartes.exclude(
+            nom__icontains='Partenariat'
+        )
+        
+        serializer = self.get_serializer(cartes_entreprises, many=True)
+        return Response({
+            'results': serializer.data,
+            'count': cartes_entreprises.count()
+        })
 
 
 class CarteClientViewSet(viewsets.ModelViewSet):
@@ -167,7 +190,12 @@ class CarteClientViewSet(viewsets.ModelViewSet):
     def generate_qr_code(self, carte_client):
         """Génère le QR code pour la carte client"""
         qr_code_data = carte_client.code_unique
-        qr = qrcode.QRCode(version=1, box_size=10, border=5)
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_H,
+            box_size=20,
+            border=4
+        )
         qr.add_data(qr_code_data)
         qr.make(fit=True)
         img = qr.make_image(fill_color="black", back_color="white")

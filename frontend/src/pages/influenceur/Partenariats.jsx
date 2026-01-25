@@ -98,6 +98,8 @@ const Partenariats = ({ user }) => {
   const navigate = useNavigate()
   const [filtre, setFiltre] = useState('tous')
   const [openDialog, setOpenDialog] = useState(false)
+  const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
+  const [selectedPartenariat, setSelectedPartenariat] = useState(null)
   const [loading, setLoading] = useState(true)
   const [partenariats, setPartenariats] = useState([])
   const [stats, setStats] = useState({
@@ -117,18 +119,34 @@ const Partenariats = ({ user }) => {
       setLoading(true)
       const data = await api.getPartenariats()
       const partenariatsList = data?.results ? data.results : (Array.isArray(data) ? data : [])
+      console.log('Partenariats reçus:', partenariatsList)
       setPartenariats(partenariatsList)
       
-      const actifs = partenariatsList.filter(p => p.statut === 'en_cours').length
-      const total = partenariatsList.length
-      const revenus = partenariatsList.reduce((sum, p) => sum + (p.remuneration || 0), 0)
-      setStats({
-        total,
-        actifs,
-        revenusTotaux: revenus > 0 ? revenus + 'F' : '0F',
-        scansTotaux: 0,
-        tauxAcceptation: total > 0 ? Math.round((actifs / total) * 100) + '%' : '0%'
-      })
+      // Récupérer les statistiques depuis l'API
+      try {
+        const statsData = await api.getStatistiquesInfluenceur()
+        console.log('Statistiques reçues:', statsData)
+        const actifs = partenariatsList.filter(p => p.statut === 'en_cours').length
+        const total = partenariatsList.length
+        setStats({
+          total,
+          actifs,
+          revenusTotaux: (statsData.totalCommission || 0).toLocaleString() + ' FCFA',
+          scansTotaux: statsData.totalScans || 0,
+          tauxAcceptation: total > 0 ? Math.round((actifs / total) * 100) + '%' : '0%'
+        })
+      } catch (statsError) {
+        console.error('Erreur lors du chargement des statistiques:', statsError)
+        const actifs = partenariatsList.filter(p => p.statut === 'en_cours').length
+        const total = partenariatsList.length
+        setStats({
+          total,
+          actifs,
+          revenusTotaux: '0 FCFA',
+          scansTotaux: 0,
+          tauxAcceptation: total > 0 ? Math.round((actifs / total) * 100) + '%' : '0%'
+        })
+      }
     } catch (err) {
       console.error('Erreur lors du chargement des partenariats:', err)
       setPartenariats([])
@@ -224,10 +242,10 @@ const Partenariats = ({ user }) => {
                   { label: 'Taux acceptation', value: stats.tauxAcceptation, color: '#7C3AED' }
                 ].map((stat, index) => (
                   <Grid item xs={6} md={3} key={index}>
-                    <Paper sx={{ p:3, bgcolor:'rgba(255,255,255,0.1)', backdropFilter:'blur(10px)', borderRadius:3, border:'1px solid rgba(255,255,255,0.2)' }}>
-                      <Typography variant="h3" sx={{ fontWeight:700, mb:1, color:stat.color }}>{stat.value}</Typography>
+                    <Paper sx={{ p:3, bgcolor:'rgba(255,255,255,0.1)', backdropFilter:'blur(10px)', borderRadius:3, border:'1px solid rgba(255,255,255,0.2)', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                      <Typography variant="h3" sx={{ fontWeight:700, mb:1, color:stat.color, wordBreak: 'break-word' }}>{stat.value}</Typography>
                       <Typography variant="body2" sx={{ opacity:0.8, mb:1 }}>{stat.label}</Typography>
-                      <Chip label={stat.change} size="small" sx={{ bgcolor:'rgba(255,255,255,0.2)', color:'white', fontWeight:600 }}/>
+                      {stat.change && <Chip label={stat.change} size="small" sx={{ bgcolor:'rgba(255,255,255,0.2)', color:'white', fontWeight:600, mt: 'auto' }}/>}
                     </Paper>
                   </Grid>
                 ))}
@@ -322,8 +340,10 @@ const Partenariats = ({ user }) => {
 
                           {partenariat.statut==='en_cours' && (
                             <Box sx={{ textAlign:'right' }}>
-                              <Typography variant="h5" sx={{ fontWeight:700, color:'#059669' }}>{partenariat.remuneration || 0}F</Typography>
-                              <Typography variant="body2" sx={{ color:'#64748b' }}>Rémunération</Typography>
+                              <Typography variant="h5" sx={{ fontWeight:700, color:'#059669' }}>
+                                {partenariat.commission_calculee ? `${partenariat.commission_calculee.toLocaleString()} FCFA` : '0 FCFA'}
+                              </Typography>
+                              <Typography variant="body2" sx={{ color:'#64748b' }}>Commission</Typography>
                             </Box>
                           )}
                         </Box>
@@ -356,7 +376,7 @@ const Partenariats = ({ user }) => {
                         {/* Actions selon statut */}
                         <Box sx={{ mt:4, display:'flex', gap:2, alignItems:'center' }}>
                           {partenariat.statut==='en_cours' && (
-                            <Button variant="outlined" color="error" sx={{ borderRadius:'50px', px:4 }} onClick={()=>handleAnnuler(partenariat.id)}>Arrêter le partenariat</Button>
+                            <Button variant="outlined" sx={{ borderRadius:'50px', px:4, borderColor: '#4F46E5', color: '#4F46E5' }} onClick={()=>{ setSelectedPartenariat(partenariat); setOpenDetailsDialog(true); }}>Détails</Button>
                           )}
                           {partenariat.statut==='demande' && (
                             <PartenariatActions 
@@ -379,6 +399,60 @@ const Partenariats = ({ user }) => {
         </Paper>
 
       </Container>
+
+      {/* Dialog détails partenariat */}
+      <Dialog open={openDetailsDialog} onClose={()=>setOpenDetailsDialog(false)} maxWidth="md" fullWidth>
+        <DialogTitle>Détails du partenariat</DialogTitle>
+        <DialogContent>
+          {selectedPartenariat && (
+            <Box sx={{ mt: 2 }}>
+              <Grid container spacing={3}>
+                <Grid item xs={12}>
+                  <Typography variant="h6" gutterBottom>Entreprise: {selectedPartenariat.entreprise_nom}</Typography>
+                </Grid>
+                <Grid item xs={12}>
+                  <Paper sx={{ p: 2, bgcolor: '#f8fafc' }}>
+                    <Typography variant="body2" color="textSecondary">Commission totale</Typography>
+                    <Typography variant="h5" color="primary">
+                      {selectedPartenariat.commission_calculee ? `${selectedPartenariat.commission_calculee.toLocaleString()} FCFA` : '0 FCFA'}
+                    </Typography>
+                    <Typography variant="caption" color="textSecondary" sx={{ mt: 1, display: 'block' }}>
+                      Calculée depuis les ventes de cartes
+                    </Typography>
+                  </Paper>
+                </Grid>
+                <Grid item xs={12}>
+                  <Paper sx={{ p: 2, bgcolor: '#f8fafc' }}>
+                    <Typography variant="body2" color="textSecondary" gutterBottom>Type de commission</Typography>
+                    <Typography variant="body1">{selectedPartenariat.type_commission === 'pourcentage' ? 'Pourcentage' : 'Montant fixe'}</Typography>
+                  </Paper>
+                </Grid>
+                <Grid item xs={12}>
+                  <Paper sx={{ p: 2, bgcolor: '#f8fafc' }}>
+                    <Typography variant="body2" color="textSecondary" gutterBottom>Valeur commission</Typography>
+                    <Typography variant="body1">
+                      {selectedPartenariat.type_commission === 'pourcentage' 
+                        ? `${selectedPartenariat.valeur_commission}% par utilisation`
+                        : `${selectedPartenariat.valeur_commission}F pour ${selectedPartenariat.nombre_utilisations} utilisations`}
+                    </Typography>
+                  </Paper>
+                </Grid>
+                <Grid item xs={12}>
+                  <Paper sx={{ p: 2, bgcolor: '#f8fafc' }}>
+                    <Typography variant="body2" color="textSecondary" gutterBottom>Période</Typography>
+                    <Typography variant="body1">
+                      Du {selectedPartenariat.date_debut ? new Date(selectedPartenariat.date_debut).toLocaleDateString() : 'N/A'} au {selectedPartenariat.date_fin ? new Date(selectedPartenariat.date_fin).toLocaleDateString() : 'Non définie'}
+                    </Typography>
+                  </Paper>
+                </Grid>
+              </Grid>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={()=>setOpenDetailsDialog(false)}>Fermer</Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Dialog demander un partenariat */}
       <Dialog open={openDialog} onClose={()=>setOpenDialog(false)} maxWidth="sm" fullWidth>

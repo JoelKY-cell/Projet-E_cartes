@@ -52,6 +52,13 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 # ------------------- ENTREPRISE -------------------
 class Entreprise(models.Model):
+    TYPE_ABONNEMENT_CHOICES = [
+        ('gratuit', 'Gratuit'),
+        ('basique', 'Basique'),
+        ('pro', 'Pro'),
+        ('entreprise', 'Entreprise'),
+    ]
+    
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='entreprise', null=True, blank=True)
     nom_complet = models.CharField(max_length=200, blank=True, default='')
     description = models.TextField(blank=True, default='')
@@ -61,6 +68,7 @@ class Entreprise(models.Model):
     pays = models.CharField(max_length=100, default='Sénégal')
     site_web = models.URLField(blank=True, default='')
     logo = models.ImageField(upload_to='logos/', blank=True, null=True)
+    type_abonnement = models.CharField(max_length=50, choices=TYPE_ABONNEMENT_CHOICES, default='gratuit')
     actif = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

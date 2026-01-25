@@ -207,6 +207,8 @@ class ScannerView(APIView):
     permission_classes = [IsAuthenticated]
     
     def post(self, request):
+        print(f"Scanner - Données reçues: {request.data}")
+        
         if request.user.type != 'entreprise':
             return Response(
                 {'error': 'Seules les entreprises peuvent scanner des cartes'},
@@ -216,6 +218,7 @@ class ScannerView(APIView):
         serializer = ScanValidationSerializer(data=request.data)
         if serializer.is_valid():
             carte_client = serializer.validated_data['qr_code']
+            print(f"Carte trouvée: {carte_client.code_unique}")
             
             try:
                 entreprise = Entreprise.objects.get(user=request.user)
@@ -507,6 +510,31 @@ class PartenariatViewSet(viewsets.ModelViewSet):
         
         return Partenariat.objects.none()
     
+    def list(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        serializer = self.get_serializer(queryset, many=True)
+        data = serializer.data
+        
+        # Ajouter la commission calculée pour chaque partenariat (influenceurs uniquement)
+        if request.user.type == 'influenceur':
+            for item in data:
+                partenariat = queryset.get(id=item['id'])
+                cartes_vendues = CarteClient.objects.filter(
+                    carte_template__entreprise=partenariat.entreprise,
+                    carte_template__offre=partenariat.offre
+                )
+                
+                if partenariat.type_commission == 'pourcentage':
+                    nb_cartes_vendues = cartes_vendues.count()
+                    prix_carte = partenariat.prix_carte or 0
+                    commission = (nb_cartes_vendues * prix_carte * partenariat.valeur_commission) / 100
+                else:
+                    commission = cartes_vendues.count() * partenariat.valeur_commission
+                
+                item['commission_calculee'] = commission
+        
+        return Response({'results': data})
+    
     def perform_create(self, serializer):
         user = self.request.user
         
@@ -638,40 +666,51 @@ class CartesInfluenceursView(APIView):
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
-        # Récupérer toutes les cartes templates créées suite à des partenariats acceptés
-        cartes_partenariats = CarteTemplate.objects.filter(
-            nom__icontains="Partenariat",
-            statut='active'
-        ).select_related('entreprise', 'offre')
-        
-        cartes_data = []
-        for carte in cartes_partenariats:
-            # Trouver le partenariat associé
-            partenariat = Partenariat.objects.filter(
-                entreprise=carte.entreprise,
-                offre=carte.offre,
+        # Accessible par tous les clients pour voir les cartes d'influenceurs disponibles
+        try:
+            # Récupérer les partenariats actifs
+            partenariats = Partenariat.objects.filter(
                 statut='en_cours'
-            ).first()
+            ).select_related('entreprise', 'offre', 'influenceur')
             
-            if partenariat and partenariat.influenceur:
-                cartes_data.append({
-                    'id': carte.id,
-                    'nom': carte.nom,
-                    'description': carte.description,
-                    'prix': float(carte.prix),
-                    'type': carte.type,
-                    'entreprise_nom': carte.entreprise.nom_complet,
-                    'offre_nom': carte.offre.nom if carte.offre else None,
-                    'influenceur_nom': partenariat.influenceur.pseudo,
-                    'communaute': f"{partenariat.influenceur.abonnes} abonnés sur {partenariat.influenceur.plateforme}",
-                    'date_creation': carte.date_creation,
-                    'statut': carte.statut
-                })
-        
-        return Response({
-            'results': cartes_data,
-            'count': len(cartes_data)
-        })
+            cartes_data = []
+            for partenariat in partenariats:
+                # Trouver la carte template associée au partenariat
+                carte_template = CarteTemplate.objects.filter(
+                    entreprise=partenariat.entreprise,
+                    offre=partenariat.offre,
+                    nom__icontains='Partenariat'
+                ).first()
+                
+                if carte_template:
+                    # Compter les cartes vendues et les scans
+                    cartes_vendues = CarteClient.objects.filter(
+                        carte_template=carte_template
+                    )
+                    scan_count = Transaction.objects.filter(
+                        carte_client__in=cartes_vendues
+                    ).count()
+                    
+                    cartes_data.append({
+                        'id': carte_template.id,
+                        'carte_template_nom': carte_template.nom,
+                        'entreprise_nom': carte_template.entreprise.nom_complet,
+                        'influenceur_nom': partenariat.influenceur.pseudo,
+                        'offre_nom': carte_template.offre.nom if carte_template.offre else None,
+                        'type': carte_template.type,
+                        'prix': float(carte_template.prix),
+                        'scan_count': scan_count,
+                        'statut': carte_template.statut,
+                        'date_creation': carte_template.date_creation
+                    })
+            
+            return Response({
+                'results': cartes_data,
+                'count': len(cartes_data)
+            })
+            
+        except Exception as e:
+            return Response({'error': str(e)}, status=500)
 
 # Seed Data View (pour le développement)
 class SeedDataView(APIView):

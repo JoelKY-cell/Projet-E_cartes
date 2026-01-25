@@ -4,26 +4,19 @@ import {
   Container,
   Typography,
   Box,
-  Paper,
   Grid,
-  Card,
-  CardContent,
   Button,
-  Chip,
   Alert
 } from '@mui/material'
-import QrCodeIcon from '@mui/icons-material/QrCode'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import api from '../../services/api'
+import CarteDisplay from '../../components/CarteDisplay'
 
 const MesCartes = ({ user }) => {
   const navigate = useNavigate()
   const [cartes, setCartes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
-  const colors = ['#1976d2', '#d32f2f', '#388e3c', '#f57c00', '#7b1fa2', '#0097a7']
-  const getCardColor = (index) => colors[index % colors.length]
 
   useEffect(() => {
     fetchCartes()
@@ -60,99 +53,31 @@ const MesCartes = ({ user }) => {
               </Typography>
             ) : (
               <Grid container spacing={3}>
-                {cartes.map((carte, index) => (
-                  <Grid item xs={12} md={4} key={carte.id}>
-                    <Card sx={{ 
-                      height: '100%',
-                      border: `3px solid ${getCardColor(index)}`,
-                      borderRadius: 3,
-                      transition: 'all 0.3s ease',
-                      '&:hover': {
-                        transform: 'translateY(-8px)',
-                        boxShadow: `0 12px 24px ${getCardColor(index)}40`
-                      }
-                    }}>
-                      <CardContent sx={{ position: 'relative', p: 3 }}>
-                        {/* Offre en haut à droite */}
-                        <Box sx={{ 
-                          position: 'absolute', 
-                          top: 16, 
-                          right: 16,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1,
-                          bgcolor: `${getCardColor(index)}15`,
-                          px: 2,
-                          py: 0.5,
-                          borderRadius: 2
-                        }}>
-                          <QrCodeIcon sx={{ color: getCardColor(index), fontSize: 18 }} />
-                          <Typography variant="body2" fontWeight="bold" sx={{ color: getCardColor(index) }}>
-                            {carte.offre_nom || 'Offre'}
-                          </Typography>
-                        </Box>
-                        
-                        {/* Statut en bas à gauche */}
-                        <Chip 
-                          label={carte.statut === 'active' ? 'Active' : 'Expirée'} 
-                          color={carte.statut === 'active' ? 'success' : 'default'}
-                          size="small"
-                          sx={{ 
-                            position: 'absolute',
-                            bottom: 80,
-                            left: 16,
-                            fontWeight: 600
-                          }}
-                        />
-                        
-                        {/* Contenu principal */}
-                        <Box sx={{ 
-                          display: 'flex', 
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          height: 200,
-                          mt: 2
-                        }}>
-                          <Typography variant="h4" align="center" sx={{ 
-                            color: getCardColor(index),
-                            fontWeight: 700,
-                            mb: 2
-                          }}>
-                            {carte.entreprise_nom || 'Entreprise'}
-                          </Typography>
-                          
-                          <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
-                            Type: {carte.type}
-                          </Typography>
-                          
-                          <Typography variant="body2" color="textSecondary">
-                            Code: {carte.code}
-                          </Typography>
-                        </Box>
-                        
-                        {/* Bouton Afficher */}
+                {cartes.map((carte) => (
+                  <Grid item xs={12} sm={7} md={5} key={carte.id}>
+                    <CarteDisplay 
+                      carte={carte}
+                      hidePrix={true}
+                      actionButton={
                         <Button
                           variant="contained"
-                          fullWidth
                           startIcon={<VisibilityIcon />}
                           sx={{ 
-                            mt: 2,
-                            bgcolor: getCardColor(index),
-                            py: 1.5,
+                            bgcolor: '#059669',
+                            px: 2,
+                            py: 1,
                             borderRadius: 2,
                             fontWeight: 600,
                             '&:hover': { 
-                              bgcolor: getCardColor(index),
-                              opacity: 0.9
+                              bgcolor: '#047857'
                             }
                           }}
                           onClick={() => navigate(`/client/carte/${carte.id}`)}
                         >
-                          Afficher la carte
+                          Afficher
                         </Button>
-                      </CardContent>
-                    </Card>
+                      }
+                    />
                   </Grid>
                 ))}
               </Grid>

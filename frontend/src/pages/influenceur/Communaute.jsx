@@ -37,18 +37,58 @@ const Communaute = ({ user }) => {
   const navigate = useNavigate()
   const [cartes, setCartes] = useState([])
   const [loading, setLoading] = useState(true)
-  const [stats] = useState({
-    totalAbonnes: '5,234',
-    croissance: '+12%',
-    engagement: '4.8%',
-    cartesActives: 8
+  const [topFollowers, setTopFollowers] = useState([])
+  const [stats, setStats] = useState({
+    engagement: '0%',
+    cartesActives: 0,
+    scansTotal: 0
   })
 
-  const topFollowers = [
-    { name: 'Marie Diallo', since: 'Membre depuis 6 mois', scans: 24 },
-    { name: 'Amadou Sow', since: 'Membre depuis 4 mois', scans: 18 },
-    { name: 'Fatou Ndiaye', since: 'Membre depuis 3 mois', scans: 15 }
-  ]
+  useEffect(() => {
+    fetchStatistiques()
+    fetchCartes()
+    fetchTopClients()
+  }, [])
+
+  const fetchStatistiques = async () => {
+    try {
+      const data = await api.getStatistiquesInfluenceur()
+      console.log('Statistiques influenceur:', data)
+      setStats({
+        engagement: data.tauxConversion || '0%',
+        cartesActives: data.cartes?.length || 0,
+        scansTotal: data.totalScans || 0
+      })
+    } catch (err) {
+      console.error('Erreur lors du chargement des statistiques:', err)
+    }
+  }
+
+  const fetchCartes = async () => {
+    try {
+      setLoading(true)
+      const data = await api.getCartesInfluenceurs()
+      console.log('Cartes influenceur reçues:', data)
+      const cartesArray = data?.results ? data.results : (Array.isArray(data) ? data : [])
+      setCartes(cartesArray)
+    } catch (err) {
+      console.error('Erreur lors du chargement des cartes:', err)
+      setCartes([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchTopClients = async () => {
+    try {
+      const data = await api.getTopClientsInfluenceur()
+      console.log('Top clients reçus:', data)
+      setTopFollowers(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error('Erreur lors du chargement des top clients:', err)
+      setTopFollowers([])
+    }
+  }
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#ebf0f6', pt: 2 }}>
@@ -68,19 +108,18 @@ const Communaute = ({ user }) => {
               </Box>
 
               <Typography variant="h5" sx={{ mb: 6, maxWidth: 800, opacity: 0.9, lineHeight: 1.8 }}>
-                Votre communauté de {stats.totalAbonnes} abonnés est votre force. 
-                Découvrez comment ils interagissent avec vos cartes et maximisez votre impact.
+                Gérez vos cartes communautaires issues de vos partenariats. 
+                Découvrez comment vos clients interagissent avec vos cartes et maximisez votre impact.
               </Typography>
 
               {/* Stats Cards */}
               <Grid container spacing={3} sx={{ mb: 6 }}>
                 {[
-                  { label: 'Abonnés', value: stats.totalAbonnes, change: stats.croissance, color: '#4F46E5' },
-                  { label: "Taux d'engagement", value: stats.engagement, change: '+0.5%', color: '#059669' },
-                  { label: 'Cartes actives', value: stats.cartesActives, change: '+2', color: '#DC2626' },
-                  { label: 'Scans totaux', value: '277', change: '+12%', color: '#7C3AED' }
+                  { label: "Taux de conversion", value: `${stats.engagement}%`, change: '', color: '#059669' },
+                  { label: 'Cartes actives', value: stats.cartesActives, change: '', color: '#DC2626' },
+                  { label: 'Scans totaux', value: stats.scansTotal, change: '', color: '#7C3AED' }
                 ].map((stat, index) => (
-                  <Grid item xs={6} md={3} key={index}>
+                  <Grid item xs={12} md={4} key={index}>
                     <Paper
                       sx={{
                         p: 3,
@@ -96,15 +135,17 @@ const Communaute = ({ user }) => {
                       <Typography variant="body2" sx={{ opacity: 0.8, mb: 1 }}>
                         {stat.label}
                       </Typography>
-                      <Chip
-                        label={stat.change}
-                        size="small"
-                        sx={{
-                          bgcolor: 'rgba(255, 255, 255, 0.2)',
-                          color: 'white',
-                          fontWeight: 600
-                        }}
-                      />
+                      {stat.change && (
+                        <Chip
+                          label={stat.change}
+                          size="small"
+                          sx={{
+                            bgcolor: 'rgba(255, 255, 255, 0.2)',
+                            color: 'white',
+                            fontWeight: 600
+                          }}
+                        />
+                      )}
                     </Paper>
                   </Grid>
                 ))}
@@ -187,41 +228,10 @@ const Communaute = ({ user }) => {
                 </Box>
 
                 <Typography variant="body1" sx={{ color: '#64748b', lineHeight: 1.8, mb: 6 }}>
-                  Votre communauté compte actuellement <strong>{stats.totalAbonnes} abonnés fidèles</strong>. 
-                  Ces personnes suivent vos recommandations et utilisent vos cartes communautaires pour 
-                  bénéficier d'offres exclusives. Votre taux d'engagement de {stats.engagement} montre 
-                  l'impact réel de vos recommandations.
+                  Vous avez actuellement <strong>{stats.cartesActives} cartes communautaires actives</strong> issues de vos partenariats. 
+                  Ces cartes permettent à vos clients de bénéficier d'offres exclusives chez vos partenaires. 
+                  Votre taux de conversion de {stats.engagement}% montre l'impact réel de vos recommandations.
                 </Typography>
-
-                {/* Growth Chart */}
-                <Box sx={{ mb: 6 }}>
-                  <Typography variant="h5" sx={{ fontWeight: 600, mb: 3 }}>
-                    Croissance de la communauté
-                  </Typography>
-                  <Box sx={{ bgcolor: '#f8fafc', p: 4, borderRadius: 3 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                      <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                        Objectif : 10,000 abonnés
-                      </Typography>
-                      <Typography variant="body1" sx={{ color: '#4F46E5', fontWeight: 600 }}>
-                        52% atteint
-                      </Typography>
-                    </Box>
-                    <LinearProgress
-                      variant="determinate"
-                      value={52}
-                      sx={{
-                        height: 12,
-                        borderRadius: 6,
-                        bgcolor: '#e2e8f0',
-                        '& .MuiLinearProgress-bar': {
-                          bgcolor: '#4F46E5',
-                          borderRadius: 6
-                        }
-                      }}
-                    />
-                  </Box>
-                </Box>
               </Paper>
             </Fade>
           </Grid>
@@ -278,125 +288,123 @@ const Communaute = ({ user }) => {
             ) : (
               <Grid container spacing={4}>
                 {cartes.map((carte, index) => {
-                  const couleurs = ['#4F46E5', '#059669', '#DC2626', '#7C3AED', '#F59E0B']
-                  const couleur = couleurs[index % couleurs.length]
+                  const getCardGradient = (type) => {
+                    const gradients = {
+                      'standard': 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
+                      'vip': 'linear-gradient(135deg, #1f2937 0%, #4b5563 100%)',
+                      'premium': 'linear-gradient(135deg, #b45309 0%, #fbbf24 100%)'
+                    }
+                    return gradients[type?.toLowerCase()] || gradients['standard']
+                  }
                   
                   return (
-                    <Grid item xs={12} md={6} lg={4} key={carte.id}>
+                    <Grid item xs={12} sm={7} md={5} key={carte.id}>
                       <Fade in timeout={800 + index * 200}>
-                        <Card
-                          sx={{
-                            height: '100%',
-                            borderRadius: 4,
-                            overflow: 'hidden',
-                            border: `2px solid ${couleur}20`,
-                            transition: 'all 0.3s ease',
-                            '&:hover': {
-                              transform: 'translateY(-10px)',
-                              boxShadow: `0 20px 40px ${couleur}20`
-                            }
+                        <Box 
+                          sx={{ 
+                            position: 'relative',
+                            height: 250,
+                            borderRadius: 3,
+                            background: getCardGradient(carte.type),
+                            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
+                            p: 3,
+                            color: 'white',
+                            overflow: 'hidden'
                           }}
                         >
-                          <CardContent sx={{ p: 4, position: 'relative' }}>
-                            {/* Offre badge */}
-                            <Box
-                              sx={{
-                                position: 'absolute',
-                                top: 20,
-                                right: 20,
-                                bgcolor: `${couleur}20`,
-                                borderRadius: '50px',
-                                px: 2,
-                                py: 1,
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 1
-                              }}
-                            >
-                              <QrCodeIcon sx={{ color: couleur, fontSize: 18 }} />
-                              <Typography variant="caption" sx={{ color: couleur, fontWeight: 600 }}>
+                          {/* Cercles décoratifs */}
+                          <Box sx={{ 
+                            position: 'absolute',
+                            width: 300,
+                            height: 300,
+                            borderRadius: '50%',
+                            background: 'rgba(255, 255, 255, 0.1)',
+                            top: -100,
+                            right: -100
+                          }} />
+                          <Box sx={{ 
+                            position: 'absolute',
+                            width: 200,
+                            height: 200,
+                            borderRadius: '50%',
+                            background: 'rgba(255, 255, 255, 0.08)',
+                            bottom: -50,
+                            left: -50
+                          }} />
+
+                          {/* QR Code */}
+                          <Box sx={{ 
+                            position: 'absolute',
+                            top: 20,
+                            right: 20,
+                            bgcolor: 'white',
+                            borderRadius: 2,
+                            p: 1,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}>
+                            <QrCodeIcon sx={{ color: '#000', fontSize: 40 }} />
+                          </Box>
+
+                          {/* Bouton Partager en bas à droite */}
+                          <Button
+                            variant="contained"
+                            startIcon={<ShareIcon />}
+                            sx={{ 
+                              position: 'absolute',
+                              bottom: 20,
+                              right: 20,
+                              bgcolor: 'rgba(255, 255, 255, 0.2)',
+                              color: 'white',
+                              px: 2,
+                              py: 1,
+                              borderRadius: 2,
+                              fontWeight: 600,
+                              '&:hover': { 
+                                bgcolor: 'rgba(255, 255, 255, 0.3)'
+                              },
+                              zIndex: 2
+                            }}
+                          >
+                            Partager
+                          </Button>
+
+                          {/* Contenu de la carte */}
+                          <Box sx={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                            <Box>
+                              <Chip 
+                                label={carte.statut === 'active' ? 'Active' : 'Inactive'} 
+                                color={carte.statut === 'active' ? 'success' : 'default'}
+                                size="small"
+                                sx={{ mb: 2 }}
+                              />
+                              <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
+                                {carte.entreprise_nom || 'Entreprise'}
+                              </Typography>
+                              <Typography variant="body2" sx={{ opacity: 0.9 }}>
                                 {carte.offre_nom || 'Offre'}
                               </Typography>
                             </Box>
-                            
-                            {/* Statut badge */}
-                            <Chip 
-                              label="Active" 
-                              sx={{ 
-                                bgcolor: `${couleur}20`,
-                                color: couleur,
-                                fontWeight: 600,
-                                mb: 3
-                              }}
-                            />
-                            
-                            {/* Carte content */}
-                            <Box sx={{ 
-                              display: 'flex', 
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              height: 180,
-                              mb: 3
-                            }}>
-                              <Typography variant="h3" align="center" sx={{ color: couleur, fontWeight: 700, mb: 2 }}>
-                                Carte {carte.entreprise_nom || 'Entreprise'}
-                              </Typography>
-                              <Box sx={{ display: 'flex', gap: 4, mt: 2 }}>
-                                <Box sx={{ textAlign: 'center' }}>
-                                  <Typography variant="h5" sx={{ fontWeight: 700, color: couleur }}>
-                                    {carte.utilisations_restantes || 0}
-                                  </Typography>
-                                  <Typography variant="caption" sx={{ color: '#64748b' }}>
-                                    Utilisations
-                                  </Typography>
-                                </Box>
-                                <Box sx={{ textAlign: 'center' }}>
-                                  <Typography variant="h5" sx={{ fontWeight: 700, color: couleur }}>
-                                    {carte.type}
-                                  </Typography>
-                                  <Typography variant="caption" sx={{ color: '#64748b' }}>
-                                    Type
-                                  </Typography>
-                                </Box>
+
+                            {/* Numéro de carte */}
+                            <Typography variant="h5" sx={{ letterSpacing: 4, fontWeight: 500, my: 2 }}>
+                              •••• •••• •••• {carte.id.toString().padStart(4, '0')}
+                            </Typography>
+
+                            {/* Informations bas de carte */}
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                              <Box>
+                                <Typography variant="caption" sx={{ opacity: 0.7, textTransform: 'uppercase', fontSize: '0.65rem' }}>
+                                  Scans
+                                </Typography>
+                                <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                                  {carte.scan_count || 0}
+                                </Typography>
                               </Box>
                             </Box>
-                            
-                            {/* Actions */}
-                            <Box sx={{ display: 'flex', gap: 2 }}>
-                              <Button
-                                variant="outlined"
-                                fullWidth
-                                sx={{
-                                  borderColor: couleur,
-                                  color: couleur,
-                                  borderRadius: '50px',
-                                  '&:hover': {
-                                    borderColor: couleur,
-                                    bgcolor: `${couleur}08`
-                                  }
-                                }}
-                              >
-                                Détails
-                              </Button>
-                              <Button
-                                variant="contained"
-                                fullWidth
-                                sx={{
-                                  bgcolor: couleur,
-                                  borderRadius: '50px',
-                                  '&:hover': {
-                                    bgcolor: couleur,
-                                    transform: 'translateY(-2px)'
-                                  },
-                                  transition: 'all 0.3s ease'
-                                }}
-                              >
-                                Partager
-                              </Button>
-                            </Box>
-                          </CardContent>
-                        </Card>
+                          </Box>
+                        </Box>
                       </Fade>
                     </Grid>
                   )
@@ -416,65 +424,71 @@ const Communaute = ({ user }) => {
               }}
             >
               <Typography variant="h4" sx={{ fontWeight: 700, mb: 4, color: '#1e293b' }}>
-                Top Followers
+                Top Clients
               </Typography>
-              <Grid container spacing={3}>
-                {topFollowers.map((follower, index) => (
-                  <Grid item xs={12} md={4} key={index}>
-                    <Paper
-                      sx={{
-                        p: 3,
-                        borderRadius: 3,
-                        bgcolor: '#f8fafc',
-                        border: '1px solid rgba(0, 0, 0, 0.05)',
-                        transition: 'all 0.3s ease',
-                        '&:hover': {
-                          transform: 'translateY(-5px)',
-                          bgcolor: '#f1f5f9'
-                        }
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-                        <Avatar
-                          sx={{
-                            width: 60,
-                            height: 60,
-                            mr: 2,
-                            bgcolor: '#4F46E5'
-                          }}
-                        >
-                          {follower.name[0]}
-                        </Avatar>
-                        <Box>
-                          <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                            {follower.name}
-                          </Typography>
-                          <Typography variant="body2" sx={{ color: '#64748b' }}>
-                            {follower.since}
-                          </Typography>
+              {topFollowers.length === 0 ? (
+                <Typography align="center" sx={{ py: 4, color: '#64748b' }}>
+                  Aucun client n'a encore acheté vos cartes
+                </Typography>
+              ) : (
+                <Grid container spacing={3}>
+                  {topFollowers.map((follower, index) => (
+                    <Grid item xs={12} md={4} key={index}>
+                      <Paper
+                        sx={{
+                          p: 3,
+                          borderRadius: 3,
+                          bgcolor: '#f8fafc',
+                          border: '1px solid rgba(0, 0, 0, 0.05)',
+                          transition: 'all 0.3s ease',
+                          '&:hover': {
+                            transform: 'translateY(-5px)',
+                            bgcolor: '#f1f5f9'
+                          }
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                          <Avatar
+                            sx={{
+                              width: 60,
+                              height: 60,
+                              mr: 2,
+                              bgcolor: '#4F46E5'
+                            }}
+                          >
+                            {follower.name[0]}
+                          </Avatar>
+                          <Box>
+                            <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                              {follower.name}
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: '#64748b' }}>
+                              {follower.since}
+                            </Typography>
+                          </Box>
                         </Box>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <TrendingUpIcon sx={{ color: '#4F46E5', fontSize: 20 }} />
-                          <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                            {follower.scans} scans
-                          </Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <TrendingUpIcon sx={{ color: '#4F46E5', fontSize: 20 }} />
+                            <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                              {follower.scans} scans
+                            </Typography>
+                          </Box>
+                          <Chip
+                            label="Actif"
+                            size="small"
+                            sx={{
+                              bgcolor: '#4F46E5',
+                              color: 'white',
+                              fontWeight: 600
+                            }}
+                          />
                         </Box>
-                        <Chip
-                          label="Actif"
-                          size="small"
-                          sx={{
-                            bgcolor: '#4F46E5',
-                            color: 'white',
-                            fontWeight: 600
-                          }}
-                        />
-                      </Box>
-                    </Paper>
-                  </Grid>
-                ))}
-              </Grid>
+                      </Paper>
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
             </Paper>
           </Grid>
         </Grid>

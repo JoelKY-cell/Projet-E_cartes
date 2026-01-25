@@ -81,6 +81,11 @@ const AuthEntreprise = ({ onLogin }) => {
 
       if (isLogin) {
         data = await api.login(formData.email, formData.password)
+        if (data?.user?.type !== 'entreprise') {
+          setError('Aucune entreprise ne possède ces informations')
+          setLoading(false)
+          return
+        }
       } else {
         data = await api.register({
           nom: formData.nom,

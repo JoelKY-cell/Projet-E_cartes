@@ -36,6 +36,11 @@ const AuthClient = ({ onLogin }) => {
 
       if (isLogin) {
         data = await api.login(formData.email, formData.password)
+        if (data?.user?.type !== 'client') {
+          setError('Aucun client ne possède ces informations')
+          setLoading(false)
+          return
+        }
       } else {
         data = await api.registerClient({
           email: formData.email,
@@ -59,7 +64,7 @@ const AuthClient = ({ onLogin }) => {
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: '#f0f2f5', p: 4 }}>
-      <Paper elevation={24} sx={{ display: 'flex', maxWidth: 700, width: '100%', maxHeight: '80vh', borderRadius: 4, overflow: 'hidden' }}>
+      <Paper elevation={24} sx={{ display: 'flex', maxWidth: !isLogin ? 1100 : 750, width: '100%', maxHeight: '85vh', borderRadius: 4, overflow: 'hidden', transition: 'max-width 0.3s ease' }}>
         <Box sx={{ 
           flex: 1, 
           display: { xs: 'none', md: 'flex' },
@@ -98,7 +103,7 @@ const AuthClient = ({ onLogin }) => {
           </Box>
         </Box>
 
-        <Box sx={{ flex: 1, p: 2.5, overflow: 'auto', maxHeight: '80vh' }}>
+        <Box sx={{ flex: 1, p: 2.5, overflow: 'auto', maxHeight: '85vh' }}>
           <Box sx={{ textAlign: 'center', mb: 2 }}>
             <Box sx={{ bgcolor: '#DC2626', borderRadius: '50%', p: 1.2, display: 'inline-flex', mb: 1.5 }}>
               <PersonIcon sx={{ fontSize: 28, color: 'white' }} />

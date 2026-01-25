@@ -27,6 +27,41 @@ const Statistiques = ({ user }) => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  useEffect(() => {
+    fetchStatistiques()
+  }, [])
+
+  const fetchStatistiques = async () => {
+    try {
+      setLoading(true)
+      const data = await api.getStatistiquesEntreprise()
+      setStatistiques(data)
+    } catch (err) {
+      console.error('Erreur:', err)
+      setError('Erreur lors du chargement des statistiques')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <Box sx={{ mt: 8, pt: 2, display: 'flex', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Box>
+    )
+  }
+
+  if (error || !statistiques) {
+    return (
+      <Box sx={{ mt: 8, pt: 2 }}>
+        <Container maxWidth="lg">
+          <Typography color="error">{error || 'Aucune donnée disponible'}</Typography>
+        </Container>
+      </Box>
+    )
+  }
+
   return (
     <Box sx={{ mt: 8, pt: 2 }}>
         <Container maxWidth="lg">

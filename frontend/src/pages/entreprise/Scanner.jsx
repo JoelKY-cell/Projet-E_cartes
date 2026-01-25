@@ -100,15 +100,26 @@ const Scanner = ({ user }) => {
 
   const requestCameraPermission = async () => {
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setScanError('Votre navigateur ne supporte pas l\'accès à la caméra')
+        return false
+      }
+      
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode }
+        video: { 
+          facingMode,
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
       })
       stream.getTracks().forEach(track => track.stop())
       setCameraActive(true)
       setScanError(null)
       return true
     } catch (error) {
-      setScanError('Accès caméra refusé ou indisponible')
+      console.error('Erreur permission caméra:', error)
+      setScanError('Accès caméra refusé ou indisponible. Vérifiez les permissions.')
       return false
     }
   }
@@ -139,11 +150,32 @@ const Scanner = ({ user }) => {
     setCameraActive(false)
   }
 
-  const handleScan = async (data) => {
-    if (!data || scanningLock.current) return
+  const handleScan = async (result) => {
+    console.log('Scan déclenché, résultat:', result)
+    
+    if (!result || scanningLock.current) {
+      console.log('Scan ignoré:', { result, locked: scanningLock.current })
+      return
+    }
 
-    const code = typeof data === 'string' ? data : data?.text
-    if (!code) return
+    // Extraire le code du résultat du scan
+    let code = null
+    if (Array.isArray(result) && result.length > 0) {
+      code = result[0]?.rawValue || result[0]?.text || result[0]
+    } else if (typeof result === 'string') {
+      code = result
+    } else if (result?.rawValue) {
+      code = result.rawValue
+    } else if (result?.text) {
+      code = result.text
+    }
+
+    if (!code) {
+      console.log('Code QR non détecté:', result)
+      return
+    }
+
+    console.log('Code QR détecté:', code)
 
     scanningLock.current = true
     stopScanner()
@@ -155,11 +187,15 @@ const Scanner = ({ user }) => {
           message: 'Montant invalide',
           severity: 'error'
         })
+        scanningLock.current = false
         return
       }
 
       const montantValue = parseFloat(montant.replace(/\s/g, '').replace(',', '.'))
+      console.log('Envoi de la validation:', { code, montantValue })
+      
       const response = await api.validateCard(code, montantValue)
+      console.log('Réponse de validation:', response)
 
       if (response?.success) {
         setScanResult({
@@ -179,6 +215,7 @@ const Scanner = ({ user }) => {
           message: response?.message || 'Carte invalide ou erreur de validation',
           severity: 'error'
         })
+        scanningLock.current = false
       }
     } catch (error) {
       console.error('Erreur lors de la validation:', error)
@@ -187,6 +224,7 @@ const Scanner = ({ user }) => {
         message: error.message || 'Erreur lors de la validation de la carte',
         severity: 'error'
       })
+      scanningLock.current = false
     }
   }
 
@@ -252,18 +290,18 @@ const Scanner = ({ user }) => {
   }, [])
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', mt: 8, pt: 2 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', mt: { xs: 7, md: 8 }, pt: { xs: 1, md: 2 } }}>
       <Container maxWidth="md">
-          <Paper sx={{ p: 4, borderRadius: 3, boxShadow: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
-              <QrCodeScannerIcon sx={{ fontSize: 40, mr: 2, color: '#059669' }} />
-              <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
+          <Paper sx={{ p: { xs: 2, md: 4 }, borderRadius: 3, boxShadow: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: { xs: 2, md: 4 } }}>
+              <QrCodeScannerIcon sx={{ fontSize: { xs: 32, md: 40 }, mr: { xs: 1, md: 2 }, color: '#059669' }} />
+              <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ fontWeight: 'bold' }}>
                 Scanner une carte
               </Typography>
             </Box>
 
             {/* Section Montant en FCFA */}
-            <Box sx={{ mb: 4 }}>
+            <Box sx={{ mb: { xs: 2, md: 4 } }}>
               <FormControl fullWidth>
                 <TextField
                   label="Montant de la transaction"
@@ -303,9 +341,9 @@ const Scanner = ({ user }) => {
               </FormControl>
               
               <Box sx={{ 
-                mt: 2, 
+                mt: { xs: 1.5, md: 2 }, 
                 display: 'flex', 
-                gap: 1,
+                gap: { xs: 0.5, md: 1 },
                 flexWrap: 'wrap'
               }}>
                 <Button
@@ -362,8 +400,8 @@ const Scanner = ({ user }) => {
             {/* Zone Scanner */}
             <Box
               sx={{
-                minHeight: 400,
-                borderRadius: 3,
+                minHeight: { xs: 300, md: 400 },
+                borderRadius: { xs: 2, md: 3 },
                 border: scanning ? 'none' : '2px dashed #cbd5e1',
                 display: 'flex',
                 alignItems: 'center',
@@ -376,10 +414,25 @@ const Scanner = ({ user }) => {
               {scanning ? (
                 <Box sx={{ width: '100%', position: 'relative' }}>
                   <QrScanner
-                    onScan={(result) => handleScan(result[0]?.rawValue)}
+                    onScan={handleScan}
                     onError={handleError}
-                    constraints={{ facingMode }}
-                    styles={{ container: { width: '100%', height: '400px' } }}
+                    constraints={{ 
+                      facingMode,
+                      aspectRatio: 1,
+                      width: { ideal: 1280 },
+                      height: { ideal: 720 }
+                    }}
+                    scanDelay={300}
+                    styles={{ 
+                      container: { 
+                        width: '100%', 
+                        height: isMobile ? '300px' : '400px',
+                        position: 'relative'
+                      },
+                      video: {
+                        objectFit: 'cover'
+                      }
+                    }}
                   />
                   
                   {/* Overlay avec instructions */}
@@ -398,12 +451,12 @@ const Scanner = ({ user }) => {
                       backgroundColor: 'rgba(0, 0, 0, 0.6)', 
                       color: 'white', 
                       textAlign: 'center',
-                      py: 1.5
+                      py: { xs: 1, md: 1.5 }
                     }}>
-                      <Typography variant="body1" fontWeight="medium">
+                      <Typography variant={isMobile ? 'body2' : 'body1'} fontWeight="medium">
                         Scannez le code QR de la carte
                       </Typography>
-                      <Typography variant="body2">
+                      <Typography variant={isMobile ? 'caption' : 'body2'}>
                         Montant: {formatDisplayMontant(montant)} FCFA
                       </Typography>
                     </Box>
@@ -415,56 +468,55 @@ const Scanner = ({ user }) => {
                       flex: 1 
                     }}>
                       <Box sx={{
-                        width: 250,
-                        height: 250,
-                        border: '4px solid rgba(255, 255, 255, 0.7)',
+                        width: { xs: 180, md: 250 },
+                        height: { xs: 180, md: 250 },
+                        border: { xs: '3px solid rgba(255, 255, 255, 0.7)', md: '4px solid rgba(255, 255, 255, 0.7)' },
                         borderRadius: 2,
-                        position: 'relative',
-                        backdropFilter: 'blur(2px)'
+                        position: 'relative'
                       }}>
                         {/* Coin décoratif */}
                         <Box sx={{
                           position: 'absolute',
                           top: 0,
                           left: 0,
-                          width: 30,
-                          height: 30,
-                          borderTop: '4px solid #059669',
-                          borderLeft: '4px solid #059669'
+                          width: { xs: 20, md: 30 },
+                          height: { xs: 20, md: 30 },
+                          borderTop: { xs: '3px solid #059669', md: '4px solid #059669' },
+                          borderLeft: { xs: '3px solid #059669', md: '4px solid #059669' }
                         }} />
                         <Box sx={{
                           position: 'absolute',
                           top: 0,
                           right: 0,
-                          width: 30,
-                          height: 30,
-                          borderTop: '4px solid #059669',
-                          borderRight: '4px solid #059669'
+                          width: { xs: 20, md: 30 },
+                          height: { xs: 20, md: 30 },
+                          borderTop: { xs: '3px solid #059669', md: '4px solid #059669' },
+                          borderRight: { xs: '3px solid #059669', md: '4px solid #059669' }
                         }} />
                         <Box sx={{
                           position: 'absolute',
                           bottom: 0,
                           left: 0,
-                          width: 30,
-                          height: 30,
-                          borderBottom: '4px solid #059669',
-                          borderLeft: '4px solid #059669'
+                          width: { xs: 20, md: 30 },
+                          height: { xs: 20, md: 30 },
+                          borderBottom: { xs: '3px solid #059669', md: '4px solid #059669' },
+                          borderLeft: { xs: '3px solid #059669', md: '4px solid #059669' }
                         }} />
                         <Box sx={{
                           position: 'absolute',
                           bottom: 0,
                           right: 0,
-                          width: 30,
-                          height: 30,
-                          borderBottom: '4px solid #059669',
-                          borderRight: '4px solid #059669'
+                          width: { xs: 20, md: 30 },
+                          height: { xs: 20, md: 30 },
+                          borderBottom: { xs: '3px solid #059669', md: '4px solid #059669' },
+                          borderRight: { xs: '3px solid #059669', md: '4px solid #059669' }
                         }} />
                       </Box>
                     </Box>
                     
                     <Box sx={{ 
                       backgroundColor: 'rgba(0, 0, 0, 0.6)', 
-                      py: 2,
+                      py: { xs: 1.5, md: 2 },
                       textAlign: 'center'
                     }}>
                       <Box sx={{ pointerEvents: 'auto' }}>
@@ -535,29 +587,32 @@ const Scanner = ({ user }) => {
             </Box>
 
             {/* Actions */}
-            <Box sx={{ mt: 4, textAlign: 'center' }}>
+            <Box sx={{ mt: { xs: 2, md: 4 }, textAlign: 'center' }}>
               <Button 
                 variant="outlined" 
-                startIcon={<HomeIcon />} 
+                startIcon={!isMobile && <HomeIcon />} 
                 onClick={() => navigate('/entreprise/home')}
-                sx={{ mr: 2 }}
+                sx={{ mr: { xs: 1, md: 2 } }}
+                size={isMobile ? 'small' : 'medium'}
               >
-                Retour à l'accueil
+                {isMobile ? 'Accueil' : 'Retour à l\'accueil'}
               </Button>
               {!scanning && scanResult && (
                 <>
                   <Button 
                     variant="contained" 
                     onClick={handleNewScan}
-                    sx={{ mr: 2 }}
+                    sx={{ mr: { xs: 1, md: 2 }, mb: { xs: 1, md: 0 } }}
+                    size={isMobile ? 'small' : 'medium'}
                   >
-                    Scanner une autre carte
+                    {isMobile ? 'Autre carte' : 'Scanner une autre carte'}
                   </Button>
                   <Button 
                     variant="outlined" 
                     onClick={handleResetScan}
+                    size={isMobile ? 'small' : 'medium'}
                   >
-                    Nouvelle transaction
+                    {isMobile ? 'Nouveau' : 'Nouvelle transaction'}
                   </Button>
                 </>
               )}
@@ -566,13 +621,13 @@ const Scanner = ({ user }) => {
             {/* Statistiques */}
             {scanCount > 0 && (
               <Box sx={{ 
-                mt: 3, 
-                p: 2, 
+                mt: { xs: 2, md: 3 }, 
+                p: { xs: 1.5, md: 2 }, 
                 backgroundColor: '#f0f9ff', 
                 borderRadius: 2,
                 textAlign: 'center'
               }}>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant={isMobile ? 'caption' : 'body2'} color="text.secondary">
                   <strong>{scanCount}</strong> transaction(s) effectuée(s) cette session • 
                   Total: <strong>{formatDisplayMontant(
                     scanResult?.montant || 0
