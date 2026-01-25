@@ -290,9 +290,9 @@ const Scanner = ({ user }) => {
   }, [])
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', mt: { xs: 7, md: 8 }, pt: { xs: 1, md: 2 } }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', pt: { xs: 1, md: 2 } }}>
       <Container maxWidth="md">
-          <Paper sx={{ p: { xs: 2, md: 4 }, borderRadius: 3, boxShadow: 3 }}>
+          
             <Box sx={{ display: 'flex', alignItems: 'center', mb: { xs: 2, md: 4 } }}>
               <QrCodeScannerIcon sx={{ fontSize: { xs: 32, md: 40 }, mr: { xs: 1, md: 2 }, color: '#059669' }} />
               <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ fontWeight: 'bold' }}>
@@ -635,7 +635,7 @@ const Scanner = ({ user }) => {
                 </Typography>
               </Box>
             )}
-          </Paper>
+          
         </Container>
 
         {/* Dialog Résultat */}
