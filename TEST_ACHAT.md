@@ -117,15 +117,15 @@
 
 ## Résultats attendus
 
-✅ Les cartes disponibles s'affichent correctement
-✅ L'achat est validé immédiatement sans paiement
-✅ Le QR code est généré automatiquement
-✅ La carte apparaît dans "Mes Cartes"
-✅ Le QR code est unique et scannable
-✅ Les statistiques sont mises à jour automatiquement
-✅ Les transactions sont enregistrées
-✅ Les notifications sont créées
-✅ L'historique est accessible
+ Les cartes disponibles s'affichent correctement
+ L'achat est validé immédiatement sans paiement
+ Le QR code est généré automatiquement
+ La carte apparaît dans "Mes Cartes"
+ Le QR code est unique et scannable
+ Les statistiques sont mises à jour automatiquement
+ Les transactions sont enregistrées
+ Les notifications sont créées
+ L'historique est accessible
 
 ## Dépannage
 

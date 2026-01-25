@@ -1,6 +1,6 @@
-# 🚀 Démarrage Rapide - Test du Système d'Achat
+#  Démarrage Rapide - Test du Système d'Achat
 
-## ⚡ Installation Express (5 minutes)
+##  Installation Express (5 minutes)
 
 ### 1. Backend
 ```bash
@@ -15,7 +15,7 @@ cd frontend
 npm run dev
 ```
 
-## 🧪 Test Rapide (2 minutes)
+##  Test Rapide (2 minutes)
 
 ### Étape 1 : Créer une carte (Entreprise)
 1. Ouvrir http://localhost:5173
@@ -28,23 +28,23 @@ npm run dev
 1. Se déconnecter
 2. Créer un compte client ou se connecter
 3. Menu → Cartes d'Entreprises
-4. Cliquer sur "Acheter" ✅
+4. Cliquer sur "Acheter"
 5. Message : "Achat validé !"
 
 ### Étape 3 : Voir le QR Code
 1. Menu → Mes Cartes
 2. Cliquer sur "Afficher la carte"
-3. Le QR code s'affiche ! 📱
+3. Le QR code s'affiche !
 
 ### Étape 4 : Scanner (Entreprise)
 1. Se reconnecter en entreprise
 2. Menu → Scanner
 3. Scanner le QR code ou entrer le code
 4. Entrer montant : 10000
-5. Valider ✅
+5. Valider 
 6. Réduction appliquée automatiquement !
 
-## ✅ Vérifications
+## Vérifications
 
 - [ ] La carte apparaît dans "Mes Cartes" après achat
 - [ ] Le QR code est visible et unique
@@ -52,14 +52,14 @@ npm run dev
 - [ ] Les statistiques sont mises à jour (scan_count, utilisations_restantes)
 - [ ] Une notification est créée pour le client
 
-## 🎯 Résultat attendu
+## Résultat attendu
 
 ```
 Client achète → QR généré → Carte dans "Mes Cartes" → 
 Entreprise scanne → Réduction appliquée → Statistiques mises à jour
 ```
 
-## 🆘 Problème ?
+## Problème ?
 
 ### Erreur "Module qrcode not found"
 ```bash
@@ -74,7 +74,7 @@ pip install qrcode pillow
 - Vérifier que `react-qr-code` est installé (déjà dans package.json)
 - Rafraîchir la page
 
-## 📞 Support
+## Support
 
 Voir les fichiers de documentation :
 - `INSTALLATION_ACHAT.md` - Installation détaillée
@@ -82,4 +82,9 @@ Voir les fichiers de documentation :
 - `TEST_ACHAT.md` - Tests détaillés
 - `RESUME_IMPLEMENTATION.md` - Résumé de l'implémentation
 
-Bon test ! 🎉
+Bon test !
+
+Signé Joel KY
+
++226 64993441
+joelkyras3@gmail.com
