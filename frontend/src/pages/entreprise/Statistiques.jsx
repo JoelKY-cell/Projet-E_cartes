@@ -46,7 +46,7 @@ const Statistiques = ({ user }) => {
 
   if (loading) {
     return (
-      <Box sx={{ mt: 8, pt: 2, display: 'flex', justifyContent: 'center' }}>
+      <Box sx={{ pt: 2, display: 'flex', justifyContent: 'center' }}>
         <CircularProgress />
       </Box>
     )
@@ -54,7 +54,7 @@ const Statistiques = ({ user }) => {
 
   if (error || !statistiques) {
     return (
-      <Box sx={{ mt: 8, pt: 2 }}>
+      <Box sx={{ pt: 2 }}>
         <Container maxWidth="lg">
           <Typography color="error">{error || 'Aucune donnée disponible'}</Typography>
         </Container>
@@ -63,7 +63,7 @@ const Statistiques = ({ user }) => {
   }
 
   return (
-    <Box sx={{ mt: 8, pt: 2 }}>
+    <Box sx={{ pt: 2 }}>
         <Container maxWidth="lg">
           <Paper elevation={3} sx={{ p: 4 }}>
             <Typography variant="h4" gutterBottom>
