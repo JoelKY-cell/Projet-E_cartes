@@ -34,14 +34,26 @@ const Cartes = ({ user }) => {
     type: 'standard',
     reduction: 10,
     prix: '',
-    dureeValeur: 30,
-    dureeUnite: 'jours'
+    dureeValeur: 1,
+    dureeUnite: 'mois'
   })
   const [cartes, setCartes] = useState([])
+  const [offres, setOffres] = useState([])
 
   useEffect(() => {
     fetchCartes()
+    fetchOffres()
   }, [])
+
+  const fetchOffres = async () => {
+    try {
+      const data = await api.getOffres()
+      const offresArray = data?.results ? data.results : (Array.isArray(data) ? data : [])
+      setOffres(offresArray)
+    } catch (err) {
+      console.error('Erreur offres:', err)
+    }
+  }
 
   const fetchCartes = async () => {
     try {
@@ -89,21 +101,27 @@ const Cartes = ({ user }) => {
 
   const handleSubmit = async () => {
     try {
-      const offreData = {
-        nom: `-${formData.reduction}%`,
-        type_reduction: 'pourcentage',
-        reduction: formData.reduction,
-        date_debut: new Date().toISOString().split('T')[0],
-        date_fin: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
-        actif: true
+      // Vérifier si l'offre existe déjà
+      let offre = offres.find(o => o.reduction === formData.reduction)
+      
+      if (!offre) {
+        // Créer l'offre seulement si elle n'existe pas
+        const offreData = {
+          nom: `-${formData.reduction}%`,
+          type_reduction: 'pourcentage',
+          reduction: formData.reduction,
+          date_debut: new Date().toISOString().split('T')[0],
+          date_fin: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
+          actif: true
+        }
+        offre = await api.createOffre(offreData)
       }
-      const offre = await api.createOffre(offreData)
       
       // Convertir la durée en jours
       let dureeJours = formData.dureeValeur
       if (formData.dureeUnite === 'mois') {
         dureeJours = formData.dureeValeur * 30
-      } else if (formData.dureeUnite === 'annees') {
+      } else if (formData.dureeUnite === 'ans') {
         dureeJours = formData.dureeValeur * 365
       }
       
@@ -121,10 +139,11 @@ const Cartes = ({ user }) => {
         type: 'standard', 
         reduction: 10,
         prix: '',
-        dureeValeur: 30,
-        dureeUnite: 'jours'
+        dureeValeur: 1,
+        dureeUnite: 'mois'
       })
       fetchCartes()
+      fetchOffres()
     } catch (err) {
       setError('Erreur lors de la création de la carte')
       console.error('Erreur:', err)
@@ -308,8 +327,9 @@ const Cartes = ({ user }) => {
                 label="Durée"
                 type="number"
                 value={formData.dureeValeur}
-                onChange={(e) => setFormData({...formData, dureeValeur: parseInt(e.target.value) || 1})}
+                onChange={(e) => setFormData({...formData, dureeValeur: e.target.value === '' ? '' : parseInt(e.target.value)})}
                 sx={{ flex: 1 }}
+                inputProps={{ min: 1 }}
                 required
               />
               <FormControl sx={{ flex: 1 }}>
@@ -321,7 +341,7 @@ const Cartes = ({ user }) => {
                 >
                   <MenuItem value="jours">Jours</MenuItem>
                   <MenuItem value="mois">Mois</MenuItem>
-                  <MenuItem value="annees">Années</MenuItem>
+                  <MenuItem value="ans">Ans</MenuItem>
                 </Select>
               </FormControl>
             </Box>

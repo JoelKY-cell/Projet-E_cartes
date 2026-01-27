@@ -51,8 +51,9 @@ const Partenariats = ({ user }) => {
     typeCommission: 'pourcentage',
     valeurCommission: 1,
     nombreUtilisations: 20,
-    duree: 6,
-    offre: ''
+    dureeValeur: 6,
+    dureeUnite: 'mois',
+    reduction: 10
   })
   const [offres, setOffres] = useState([])
 
@@ -110,20 +111,40 @@ const Partenariats = ({ user }) => {
 
   const handleSubmit = async () => {
     try {
-      if (!formData.offre) {
-        alert('Veuillez sélectionner une offre')
-        return
+      // Vérifier si l'offre existe déjà
+      let offre = offres.find(o => o.reduction === formData.reduction)
+      
+      if (!offre) {
+        // Créer l'offre seulement si elle n'existe pas
+        const offreData = {
+          nom: `-${formData.reduction}%`,
+          type_reduction: 'pourcentage',
+          reduction: formData.reduction,
+          date_debut: new Date().toISOString().split('T')[0],
+          date_fin: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
+          actif: true
+        }
+        offre = await api.createOffre(offreData)
       }
       
       const today = new Date()
       const dateFin = new Date(today)
-      dateFin.setMonth(dateFin.getMonth() + parseInt(formData.duree))
+      
+      // Convertir la durée en mois
+      let dureeMois = formData.dureeValeur
+      if (formData.dureeUnite === 'jours') {
+        dureeMois = Math.ceil(formData.dureeValeur / 30)
+      } else if (formData.dureeUnite === 'ans') {
+        dureeMois = formData.dureeValeur * 12
+      }
+      
+      dateFin.setMonth(dateFin.getMonth() + parseInt(dureeMois))
       
       const partenariatData = {
         influenceur: selectedInfluenceur.id,
         type_commission: formData.typeCommission,
         valeur_commission: parseFloat(formData.valeurCommission),
-        offre: parseInt(formData.offre),
+        offre: offre.id,
         date_debut: today.toISOString().split('T')[0],
         date_fin: dateFin.toISOString().split('T')[0]
       }
@@ -139,10 +160,12 @@ const Partenariats = ({ user }) => {
         typeCommission: 'pourcentage',
         valeurCommission: 1,
         nombreUtilisations: 20,
-        duree: 6,
-        offre: ''
+        dureeValeur: 6,
+        dureeUnite: 'mois',
+        reduction: 10
       })
       fetchPartenariats()
+      fetchOffres()
     } catch (err) {
       alert('Erreur lors de la proposition')
       console.error(err)
@@ -392,42 +415,48 @@ const Partenariats = ({ user }) => {
               </>
             )}
 
-            <FormControl fullWidth margin="normal">
-              <InputLabel>Durée du partenariat</InputLabel>
-              <Select
-                value={formData.duree}
-                label="Durée du partenariat"
-                onChange={(e) => setFormData({...formData, duree: e.target.value})}
-              >
-                <MenuItem value={1}>1 mois</MenuItem>
-                <MenuItem value={3}>3 mois</MenuItem>
-                <MenuItem value={6}>6 mois</MenuItem>
-                <MenuItem value={12}>1 an</MenuItem>
-                <MenuItem value={24}>2 ans</MenuItem>
-                <MenuItem value={60}>5 ans</MenuItem>
-              </Select>
-            </FormControl>
+            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+              <TextField
+                label="Durée"
+                type="number"
+                value={formData.dureeValeur}
+                onChange={(e) => setFormData({...formData, dureeValeur: e.target.value === '' ? '' : parseInt(e.target.value)})}
+                sx={{ flex: 1 }}
+                inputProps={{ min: 1 }}
+                required
+              />
+              <FormControl sx={{ flex: 1 }}>
+                <InputLabel>Unité</InputLabel>
+                <Select
+                  value={formData.dureeUnite}
+                  label="Unité"
+                  onChange={(e) => setFormData({...formData, dureeUnite: e.target.value})}
+                >
+                  <MenuItem value="jours">Jours</MenuItem>
+                  <MenuItem value="mois">Mois</MenuItem>
+                  <MenuItem value="ans">Ans</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
 
             <FormControl fullWidth margin="normal" required>
-              <InputLabel>Offre</InputLabel>
+              <InputLabel>Réduction (%)</InputLabel>
               <Select
-                value={formData.offre}
-                label="Offre"
-                onChange={(e) => setFormData({...formData, offre: e.target.value})}
+                value={formData.reduction}
+                label="Réduction (%)"
+                onChange={(e) => setFormData({...formData, reduction: e.target.value})}
               >
-                {offres.map(offre => (
-                  <MenuItem key={offre.id} value={offre.id}>
-                    {offre.nom} sur tous les articles
-                  </MenuItem>
+                {[5, 10, 15, 20, 25, 30, 40, 50].map(val => (
+                  <MenuItem key={val} value={val}>-{val}% sur tous les articles</MenuItem>
                 ))}
               </Select>
             </FormControl>
 
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2, p: 2, bgcolor: '#f0f9ff', borderRadius: 1 }}>
               {formData.typeCommission === 'pourcentage' ? (
-                <strong>{formData.valeurCommission}% de commission sur chaque utilisation</strong>
+                <><strong>{formData.valeurCommission}% de commission sur chaque utilisation</strong><br/>Offre: <strong>-{formData.reduction}%</strong></>
               ) : (
-                <strong>{formData.valeurCommission.toLocaleString()} FCFA pour {formData.nombreUtilisations} utilisations</strong>
+                <><strong>{formData.valeurCommission.toLocaleString()} FCFA pour {formData.nombreUtilisations} utilisations</strong><br/>Offre: <strong>-{formData.reduction}%</strong></>
               )}
             </Typography>
           </Box>
