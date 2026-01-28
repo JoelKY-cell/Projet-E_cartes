@@ -2,7 +2,12 @@ import { Box, Typography, Chip, IconButton } from '@mui/material'
 import QrCodeIcon from '@mui/icons-material/QrCode'
 import DeleteIcon from '@mui/icons-material/Delete'
 
-const getCardGradient = (type) => {
+const getCardGradient = (type, nom) => {
+  // Cartes de partenariat en vert
+  if (nom?.toLowerCase().includes('partenariat')) {
+    return 'linear-gradient(135deg, #059669 0%, #047857 100%)'
+  }
+  
   switch(type?.toLowerCase()) {
     case 'standard':
       return 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)'
@@ -22,7 +27,7 @@ const CarteDisplay = ({ carte, onDelete, showDelete = false, actionButton = null
         position: 'relative',
         height: 250,
         borderRadius: 3,
-        background: getCardGradient(carte.type),
+        background: getCardGradient(carte.type, carte.nom || carte.carte_template_nom),
         boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
         p: 3,
         color: 'white',

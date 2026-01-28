@@ -84,7 +84,7 @@ const CartesInfluenceurs = ({ user }) => {
               Aucune carte d'influenceur disponible pour le moment
             </Typography>
             <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
-              Les cartes apparaîtront ici lorsque les influenceurs accepteront des partenariats
+              Les cartes apparaîtront ici lorsque vous accepterez des partenariats
             </Typography>
           </Paper>
         ) : (

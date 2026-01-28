@@ -57,7 +57,12 @@ const CarteDetails = () => {
     fetchCarte()
   }, [id])
 
-  const getCardGradient = (type) => {
+  const getCardGradient = (type, nom) => {
+    // Cartes de partenariat en vert
+    if (nom?.toLowerCase().includes('partenariat')) {
+      return 'linear-gradient(135deg, #059669 0%, #047857 100%)'
+    }
+    
     switch(type?.toLowerCase()) {
       case 'standard':
         return 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)'
@@ -105,7 +110,7 @@ const CarteDetails = () => {
                 maxWidth: { xs: '100%', md: 750 },
                 height: { xs: 200, sm: 280, md: 380 },
                 borderRadius: 3,
-                background: getCardGradient(carte.type),
+                background: getCardGradient(carte.type, carte.carte_template_nom),
                 boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
                 p: { xs: 2, md: 3 },
                 color: 'white',

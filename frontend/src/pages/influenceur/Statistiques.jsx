@@ -40,7 +40,7 @@ const Statistiques = ({ user }) => {
   }
 
   return (
-    <Box sx={{ mt: 8, pt: 2 }}>
+    <Box sx={{ pt: 2 }}>
         <Container maxWidth="lg">
           <Paper elevation={3} sx={{ p: 4, mb: 4 }}>
             <Typography variant="h4" gutterBottom>

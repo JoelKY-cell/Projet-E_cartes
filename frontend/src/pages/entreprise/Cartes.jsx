@@ -86,7 +86,12 @@ const Cartes = ({ user }) => {
     }
   }
 
-  const getCardGradient = (type) => {
+  const getCardGradient = (type, nom) => {
+    // Cartes de partenariat en vert
+    if (nom?.toLowerCase().includes('partenariat')) {
+      return 'linear-gradient(135deg, #059669 0%, #047857 100%)'
+    }
+    
     switch(type?.toLowerCase()) {
       case 'standard':
         return 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)'
@@ -154,9 +159,9 @@ const Cartes = ({ user }) => {
     <>
       <Box sx={{ pt: 2 }}>
         <Container maxWidth="lg">
-          <Paper elevation={3} sx={{ p: 4 }}>
+        
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-              <Typography variant="h4">Mes Cartes</Typography>
+              <Typography align="center" variant="h4">Mes Cartes</Typography>
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
@@ -182,7 +187,7 @@ const Cartes = ({ user }) => {
                       position: 'relative',
                       height: 250,
                       borderRadius: 3,
-                      background: getCardGradient(carte.type),
+                      background: getCardGradient(carte.type, carte.nom),
                       boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
                       p: 3,
                       color: 'white',
@@ -279,7 +284,7 @@ const Cartes = ({ user }) => {
                 ))}
               </Grid>
             )}
-          </Paper>
+          
         </Container>
       </Box>
 
