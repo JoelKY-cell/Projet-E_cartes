@@ -524,12 +524,17 @@ class PartenariatViewSet(viewsets.ModelViewSet):
                     carte_template__offre=partenariat.offre
                 )
                 
+                # Récupérer les transactions
+                transactions = Transaction.objects.filter(
+                    carte_client__in=cartes_vendues
+                )
+                
+                # Calculer la commission basée sur les montants des transactions
                 if partenariat.type_commission == 'pourcentage':
-                    nb_cartes_vendues = cartes_vendues.count()
-                    prix_carte = partenariat.prix_carte or 0
-                    commission = (nb_cartes_vendues * prix_carte * partenariat.valeur_commission) / 100
+                    montant_total = transactions.aggregate(total=Sum('montant'))['total'] or 0
+                    commission = (montant_total * partenariat.valeur_commission) / 100
                 else:
-                    commission = cartes_vendues.count() * partenariat.valeur_commission
+                    commission = transactions.count() * partenariat.valeur_commission
                 
                 item['commission_calculee'] = commission
         

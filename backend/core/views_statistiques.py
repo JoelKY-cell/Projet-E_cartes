@@ -126,22 +126,22 @@ class StatistiquesInfluenceurView(APIView):
                     carte_template__offre=partenariat.offre
                 )
                 
-                # Compter les scans
-                scans = Transaction.objects.filter(
+                # Récupérer les transactions
+                transactions = Transaction.objects.filter(
                     carte_client__in=cartes_vendues
-                ).count()
+                )
                 
+                scans = transactions.count()
                 total_scans += scans
                 
-                # Calculer la commission
+                # Calculer la commission basée sur les montants des transactions
                 if partenariat.type_commission == 'pourcentage':
-                    # Commission sur le prix de vente des cartes
-                    nb_cartes_vendues = cartes_vendues.count()
-                    prix_carte = partenariat.prix_carte or 0
-                    commission = (nb_cartes_vendues * prix_carte * partenariat.valeur_commission) / 100
+                    # Commission = pourcentage du montant total des transactions
+                    montant_total = transactions.aggregate(total=Sum('montant'))['total'] or 0
+                    commission = (montant_total * partenariat.valeur_commission) / 100
                 else:
-                    # Commission fixe par carte vendue
-                    commission = cartes_vendues.count() * partenariat.valeur_commission
+                    # Commission fixe par transaction
+                    commission = scans * partenariat.valeur_commission
                 
                 total_commission += commission
                 
