@@ -301,8 +301,8 @@ const Partenariats = ({ user }) => {
                 <Grid item xs={12} key={partenariat.id}>
                   <Fade in timeout={800+index*200}>
                     <Card sx={{ 
-                      borderRadius:4, 
-                      border: `2px solid ${
+                      borderRadius:2, 
+                      border: `1px solid ${
                         partenariat.statut === 'en_cours' ? '#10B981' :
                         partenariat.statut === 'demande' ? '#F59E0B' :
                         partenariat.statut === 'annule' ? '#EF4444' :
@@ -310,8 +310,8 @@ const Partenariats = ({ user }) => {
                       }`, 
                       transition:'all 0.3s ease',
                       '&:hover': { 
-                        transform:'translateY(-5px)', 
-                        boxShadow: `0 20px 40px ${
+                        transform:'translateY(-2px)', 
+                        boxShadow: `0 8px 16px ${
                           partenariat.statut === 'en_cours' ? 'rgba(16, 185, 129, 0.2)' :
                           partenariat.statut === 'demande' ? 'rgba(245, 158, 11, 0.2)' :
                           partenariat.statut === 'annule' ? 'rgba(239, 68, 68, 0.2)' :
@@ -319,14 +319,14 @@ const Partenariats = ({ user }) => {
                         }` 
                       } 
                     }}>
-                      <CardContent sx={{ p:4 }}>
-                        <Box sx={{ display:'flex', justifyContent:'space-between', alignItems:'start', mb:4 }}>
+                      <CardContent sx={{ p:2.5 }}>
+                        <Box sx={{ display:'flex', justifyContent:'space-between', alignItems:'start', mb:2 }}>
                           <Box sx={{ display:'flex', alignItems:'center', gap:3 }}>
-                            <Avatar sx={{ width:70, height:70, bgcolor:`rgba(5, 150, 105, 0.2)`, color:'#059669', fontSize:'2rem', fontWeight:600 }}>
+                            <Avatar sx={{ width:50, height:50, bgcolor:`rgba(5, 150, 105, 0.2)`, color:'#059669', fontSize:'1.25rem', fontWeight:600 }}>
                               {partenariat.entreprise_nom?.[0] || 'E'}
                             </Avatar>
                             <Box>
-                              <Typography variant="h4" sx={{ fontWeight:700, color:'#059669', mb:1 }}>
+                              <Typography variant="h6" sx={{ fontWeight:700, color:'#059669', mb:0.5 }}>
                                 Partenariat avec {partenariat.entreprise_nom || 'Entreprise'}
                               </Typography>
                               <Box sx={{ display:'flex', alignItems:'center', gap:3 }}>
@@ -340,25 +340,25 @@ const Partenariats = ({ user }) => {
 
                           {partenariat.statut==='en_cours' && (
                             <Box sx={{ textAlign:'right' }}>
-                              <Typography variant="h5" sx={{ fontWeight:700, color:'#059669' }}>
+                              <Typography variant="h6" sx={{ fontWeight:700, color:'#059669' }}>
                                 {partenariat.commission_calculee ? `${partenariat.commission_calculee.toLocaleString()} FCFA` : '0 FCFA'}
                               </Typography>
-                              <Typography variant="body2" sx={{ color:'#64748b' }}>Commission</Typography>
+                              <Typography variant="caption" sx={{ color:'#64748b' }}>Commission</Typography>
                             </Box>
                           )}
                         </Box>
 
-                        <Grid container spacing={4}>
+                        <Grid container spacing={2}>
                           <Grid item xs={12} md={4}><Box sx={{p:3,bgcolor:'#f8fafc',borderRadius:3}}>
-                            <Typography variant="body2" sx={{ color:'#64748b', mb:1 }}>Type de commission</Typography>
-                            <Typography variant="h6" sx={{ fontWeight:600 }}>
+                            <Typography variant="caption" sx={{ color:'#64748b', mb:0.5, display:'block' }}>Type de commission</Typography>
+                            <Typography variant="body2" sx={{ fontWeight:600 }}>
                               {partenariat.type_commission === 'pourcentage' ? 'Pourcentage' : 'Montant fixe'}
                             </Typography>
                           </Box></Grid>
 
                           <Grid item xs={12} md={4}><Box sx={{p:3,bgcolor:'#f8fafc',borderRadius:3}}>
-                            <Typography variant="body2" sx={{ color:'#64748b', mb:1 }}>Valeur commission</Typography>
-                            <Typography variant="h6" sx={{ fontWeight:600 }}>
+                            <Typography variant="caption" sx={{ color:'#64748b', mb:0.5, display:'block' }}>Valeur commission</Typography>
+                            <Typography variant="body2" sx={{ fontWeight:600 }}>
                               {partenariat.type_commission === 'pourcentage' 
                                 ? `${partenariat.valeur_commission}% par utilisation`
                                 : `${partenariat.valeur_commission}F pour ${partenariat.nombre_utilisations} utilisations`}
@@ -366,17 +366,17 @@ const Partenariats = ({ user }) => {
                           </Box></Grid>
 
                           <Grid item xs={12} md={4}><Box sx={{p:3,bgcolor:'#f8fafc',borderRadius:3}}>
-                            <Typography variant="body2" sx={{ color:'#64748b', mb:1 }}>Durée</Typography>
-                            <Typography variant="h6" sx={{ fontWeight:600 }}>
+                            <Typography variant="caption" sx={{ color:'#64748b', mb:0.5, display:'block' }}>Durée</Typography>
+                            <Typography variant="body2" sx={{ fontWeight:600 }}>
                               {partenariat.date_fin ? `Jusqu'au ${new Date(partenariat.date_fin).toLocaleDateString()}` : 'Non définie'}
                             </Typography>
                           </Box></Grid>
                         </Grid>
 
                         {/* Actions selon statut */}
-                        <Box sx={{ mt:4, display:'flex', gap:2, alignItems:'center' }}>
+                        <Box sx={{ mt:2, display:'flex', gap:2, alignItems:'center' }}>
                           {partenariat.statut==='en_cours' && (
-                            <Button variant="outlined" sx={{ borderRadius:'50px', px:4, borderColor: '#4F46E5', color: '#4F46E5' }} onClick={()=>{ setSelectedPartenariat(partenariat); setOpenDetailsDialog(true); }}>Détails</Button>
+                            <Button variant="outlined" size="small" sx={{ borderRadius:'50px', px:3, borderColor: '#4F46E5', color: '#4F46E5' }} onClick={()=>{ setSelectedPartenariat(partenariat); setOpenDetailsDialog(true); }}>Détails</Button>
                           )}
                           {partenariat.statut==='demande' && (
                             <PartenariatActions 
@@ -386,7 +386,7 @@ const Partenariats = ({ user }) => {
                             />
                           )}
                           {partenariat.statut==='annule' && (
-                            <Typography variant="body2" sx={{ color:'#64748b', fontStyle: 'italic' }}>Partenariat refusé</Typography>
+                            <Typography variant="caption" sx={{ color:'#64748b', fontStyle: 'italic' }}>Partenariat refusé</Typography>
                           )}
                         </Box>
                       </CardContent>

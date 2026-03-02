@@ -1,0 +1,18 @@
+@media (max-width: 900px) {
+  .MuiContainer-root {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .MuiDrawer-paper {
+    width: min(82vw, 280px) !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .MuiButton-root,
+  .MuiIconButton-root {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

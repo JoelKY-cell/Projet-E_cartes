@@ -135,10 +135,19 @@ class CarteClientSerializer(serializers.ModelSerializer):
     offre_nom = serializers.CharField(source='carte_template.offre.nom', read_only=True)
     type = serializers.CharField(source='carte_template.type', read_only=True)
     is_expired = serializers.BooleanField(read_only=True)
+    jours_restants = serializers.SerializerMethodField()
     
     class Meta:
         model = CarteClient
         fields = '__all__'
+    
+    def get_jours_restants(self, obj):
+        """Calcule le nombre de jours restants avant expiration"""
+        if obj.date_expiration:
+            delta = obj.date_expiration - timezone.now()
+            jours = delta.days
+            return max(0, jours)  # Ne pas retourner de valeur négative
+        return 0
 
 class TransactionSerializer(serializers.ModelSerializer):
     carte_code = serializers.CharField(source='carte_client.code_unique', read_only=True)
@@ -218,10 +227,19 @@ class PartenariatSerializer(serializers.ModelSerializer):
     offre_nom = serializers.CharField(source='offre.nom', read_only=True)
     date_debut = serializers.DateField()
     date_fin = serializers.DateField(required=False, allow_null=True)
+    jours_restants = serializers.SerializerMethodField()
     
     class Meta:
         model = Partenariat
         fields = '__all__'
+    
+    def get_jours_restants(self, obj):
+        """Calcule le nombre de jours restants avant expiration du partenariat"""
+        if obj.date_fin:
+            delta = obj.date_fin - timezone.now().date()
+            jours = delta.days
+            return max(0, jours)  # Ne pas retourner de valeur négative
+        return None
 
 # Abonnement Serializer
 class AbonnementSerializer(serializers.ModelSerializer):

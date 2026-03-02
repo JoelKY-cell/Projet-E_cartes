@@ -1,0 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --ec-bg: #f6faf9;
+  --ec-surface: #ffffff;
+  --ec-surface-soft: #f1f7f6;
+  --ec-border: rgba(17, 42, 42, 0.12);
+  --ec-text: #112a2a;
+  --ec-text-muted: #4d676a;
+  --ec-primary: #0f766e;
+  --ec-secondary: #ea580c;
+  --ec-success: #15803d;
+  --ec-shadow-sm: 0 8px 20px rgba(17, 42, 42, 0.08);
+  --ec-shadow-lg: 0 20px 48px rgba(17, 42, 42, 0.14);
+  --ec-radius: 14px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  color: var(--ec-text);
+  background-color: var(--ec-bg);
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.App {
+  min-height: 100vh;
+}
+
+.ec-content-shell {
+  min-height: 100vh;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(241, 247, 246, 0.7) 100%);
+}
+
+.ec-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: var(--ec-text-muted);
+  font-weight: 600;
+}
+
+.MuiPaper-root,
+.MuiCard-root {
+  border-radius: var(--ec-radius) !important;
+}
+
+.MuiCard-root:hover {
+  transform: translateY(-2px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--ec-shadow-lg) !important;
+}
+
+.MuiOutlinedInput-root {
+  border-radius: 12px !important;
+  background: var(--ec-surface) !important;
+}
+
+.MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+  border-color: var(--ec-border) !important;
+}
+
+.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-width: 2px !important;
+}
+
+.MuiChip-root {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+.MuiButton-containedSecondary {
+  color: #fff !important;
+}
+
+.MuiTableCell-head {
+  background: var(--ec-surface-soft) !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e8efee;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--ec-primary), var(--ec-secondary));
+  border-radius: 999px;
+}
+
+::selection {
+  background: rgba(15, 118, 110, 0.2);
+}
+
+@keyframes ec-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ec-enter-up {
+  animation: ec-enter-up 0.35s ease-out;
+}

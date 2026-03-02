@@ -1,9 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useState, useEffect, Suspense } from 'react'
-import PublicNavbar from './components/PublicNavbar'
 import AuthNavbar from './components/AuthNavbar'
-import Footer from './components/Footer'
-import api from './services/api'
 
 // Pages - Correction des imports
 import Index from './pages/index/Index'
@@ -58,16 +55,16 @@ function App() {
     setUser(null)
   }
 
-  if (loading) return <div>Chargement...</div>
+  if (loading) return <div className="ec-loading">Chargement...</div>
 
   return (
-    <div className="App" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div className="App">
       {user ? (
-        <div style={{ display: 'flex', flex: 1 }}>
+        <div style={{ display: 'flex', flex: 1, minHeight: '100vh' }}>
           <AuthNavbar user={user} onLogout={handleLogout} />
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-            <div style={{ flex: 1, bgcolor: 'white' }}>
-              <Suspense fallback={<div>Chargement...</div>}>
+          <div className="ec-content-shell" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ flex: 1 }}>
+              <Suspense fallback={<div className="ec-loading">Chargement...</div>}>
                 <Routes>
               <Route path="/" element={<Navigate to={`/${user.type}/home`} />} />
 
@@ -160,7 +157,7 @@ function App() {
           </div>
         </div>
       ) : (
-        <Suspense fallback={<div>Chargement...</div>}>
+        <Suspense fallback={<div className="ec-loading">Chargement...</div>}>
           <Routes>
             <Route path="/auth/Login" element={<Login onLogin={handleLogin} />} />
             <Route path="/auth/Register" element={<Register />} />
@@ -172,7 +169,6 @@ function App() {
                 <div style={{ flex: 1 }}>
                   <Index />
                 </div>
-                <Footer />
               </>
             } />
             <Route path="*" element={<Navigate to="/" />} />

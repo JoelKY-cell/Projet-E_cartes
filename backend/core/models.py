@@ -195,10 +195,21 @@ class CarteClient(models.Model):
         if not self.date_expiration:
             from datetime import timedelta
             self.date_expiration = timezone.now() + timedelta(days=self.carte_template.duree_validite_jours)
+        
+        # Mettre à jour automatiquement le statut si la carte est expirée
+        if self.date_expiration and timezone.now() > self.date_expiration and self.statut == 'active':
+            self.statut = 'expiree'
+        
         super().save(*args, **kwargs)
 
     def is_expired(self):
         return timezone.now() > self.date_expiration
+    
+    def check_and_update_status(self):
+        """Vérifie et met à jour le statut de la carte"""
+        if self.is_expired() and self.statut == 'active':
+            self.statut = 'expiree'
+            self.save()
 
     def __str__(self):
         return f"{self.carte_template.nom} - {self.client.user.email} ({self.code_unique})"
@@ -253,6 +264,33 @@ class Partenariat(models.Model):
     prix_carte = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Prix de la carte fixé par l'influenceur")
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def is_expired(self):
+        """Vérifie si le partenariat est expiré"""
+        if self.date_fin:
+            return timezone.now().date() > self.date_fin
+        return False
+    
+    def check_and_update_status(self):
+        """Vérifie et met à jour le statut du partenariat et des cartes associées"""
+        if self.is_expired() and self.statut == 'en_cours':
+            self.statut = 'termine'
+            self.save()
+            
+            # Désactiver les cartes templates associées
+            CarteTemplate.objects.filter(
+                entreprise=self.entreprise,
+                offre=self.offre,
+                nom__icontains='Partenariat'
+            ).update(statut='inactive')
+            
+            # Marquer les cartes clients comme expirées
+            cartes_clients = CarteClient.objects.filter(
+                carte_template__entreprise=self.entreprise,
+                carte_template__offre=self.offre,
+                statut='active'
+            )
+            cartes_clients.update(statut='expiree')
+    
     def __str__(self):
         return f"Partenariat {self.entreprise.nom_complet if self.entreprise else 'Sans entreprise'} - {self.influenceur.pseudo if self.influenceur else 'Sans influenceur'}"
 

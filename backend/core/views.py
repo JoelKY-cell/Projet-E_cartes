@@ -220,6 +220,16 @@ class ScannerView(APIView):
             carte_client = serializer.validated_data['qr_code']
             print(f"Carte trouvée: {carte_client.code_unique}")
             
+            # Vérifier et mettre à jour le statut de la carte
+            carte_client.check_and_update_status()
+            
+            # Vérifier si la carte est active
+            if carte_client.statut != 'active':
+                return Response(
+                    {'error': f'Carte {carte_client.statut}. Cette carte ne peut plus être utilisée.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
             try:
                 entreprise = Entreprise.objects.get(user=request.user)
             except Entreprise.DoesNotExist:
@@ -511,6 +521,13 @@ class PartenariatViewSet(viewsets.ModelViewSet):
         return Partenariat.objects.none()
     
     def list(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        
+        # Vérifier et mettre à jour les partenariats expirés
+        for partenariat in queryset:
+            partenariat.check_and_update_status()
+        
+        # Recharger le queryset après les mises à jour
         queryset = self.get_queryset()
         serializer = self.get_serializer(queryset, many=True)
         data = serializer.data

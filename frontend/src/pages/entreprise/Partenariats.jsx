@@ -115,13 +115,25 @@ const Partenariats = ({ user }) => {
       let offre = offres.find(o => o.reduction === formData.reduction)
       
       if (!offre) {
+        // Calculer la date de fin de l'offre (même durée que le partenariat)
+        const offreDebut = new Date()
+        const offreFin = new Date(offreDebut)
+        
+        if (formData.dureeUnite === 'jours') {
+          offreFin.setDate(offreFin.getDate() + parseInt(formData.dureeValeur))
+        } else if (formData.dureeUnite === 'mois') {
+          offreFin.setMonth(offreFin.getMonth() + parseInt(formData.dureeValeur))
+        } else if (formData.dureeUnite === 'ans') {
+          offreFin.setFullYear(offreFin.getFullYear() + parseInt(formData.dureeValeur))
+        }
+        
         // Créer l'offre seulement si elle n'existe pas
         const offreData = {
           nom: `-${formData.reduction}%`,
           type_reduction: 'pourcentage',
           reduction: formData.reduction,
-          date_debut: new Date().toISOString().split('T')[0],
-          date_fin: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
+          date_debut: offreDebut.toISOString().split('T')[0],
+          date_fin: offreFin.toISOString().split('T')[0],
           actif: true
         }
         offre = await api.createOffre(offreData)
@@ -130,15 +142,14 @@ const Partenariats = ({ user }) => {
       const today = new Date()
       const dateFin = new Date(today)
       
-      // Convertir la durée en mois
-      let dureeMois = formData.dureeValeur
+      // Calculer la date de fin en fonction de l'unité
       if (formData.dureeUnite === 'jours') {
-        dureeMois = Math.ceil(formData.dureeValeur / 30)
+        dateFin.setDate(dateFin.getDate() + parseInt(formData.dureeValeur))
+      } else if (formData.dureeUnite === 'mois') {
+        dateFin.setMonth(dateFin.getMonth() + parseInt(formData.dureeValeur))
       } else if (formData.dureeUnite === 'ans') {
-        dureeMois = formData.dureeValeur * 12
+        dateFin.setFullYear(dateFin.getFullYear() + parseInt(formData.dureeValeur))
       }
-      
-      dateFin.setMonth(dateFin.getMonth() + parseInt(dureeMois))
       
       const partenariatData = {
         influenceur: selectedInfluenceur.id,

@@ -143,10 +143,10 @@ const Index = () => {
       title: "Client",
       icon: <PersonIcon sx={{ fontSize: 80 }} />,
       iconComponent: <ShoppingBagIcon sx={{ fontSize: 80 }} />,
-      gradient: "linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%)",
+      gradient: "linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%)",
       description: "Profitez de réductions exclusives et découvrez de nouvelles offres",
       features: ["Cartes personnalisées", "Suivi des économies", "Offres en temps réel"],
-      buttonColor: "#DC2626",
+      buttonColor: "#2563EB",
       image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
     },
     {
@@ -165,10 +165,10 @@ const Index = () => {
       title: "Entreprise",
       icon: <BusinessIcon sx={{ fontSize: 80 }} />,
       iconComponent: <StorefrontIcon sx={{ fontSize: 80 }} />,
-      gradient: "linear-gradient(135deg, #10B981 0%, #34D399 100%)",
+      gradient: "linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%)",
       description: "Augmentez vos ventes avec des cartes intelligentes",
       features: ["Création de cartes", "Analyse de performance", "Collaboration influenceurs"],
-      buttonColor: "#059669",
+      buttonColor: "#1E40AF",
       image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
     }
   ]
@@ -384,7 +384,7 @@ const Index = () => {
         sx={{ 
           py: { xs: 6, md: 8 },
           position: 'relative',
-          bgcolor: '#fff5f5'
+          bgcolor: '#EFF6FF'
         }}
       >
         <Container maxWidth="lg">
@@ -394,8 +394,7 @@ const Index = () => {
                 <Box sx={{ animation: visibleSections.client ? `${slideInLeft} 0.5s ease-out` : 'none' }}>
                   <Chip 
                     label="Pour les consommateurs" 
-                    color="error" 
-                    sx={{ mb: 3, px: 2, py: 1, fontSize: '0.9rem', fontWeight: 600 }}
+                    sx={{ mb: 3, px: 2, py: 1, fontSize: '0.9rem', fontWeight: 600, bgcolor: '#DBEAFE', color: '#1E40AF' }}
                   />
                   <Typography
                     variant="h2"
@@ -403,7 +402,7 @@ const Index = () => {
                       fontSize: { xs: '2.5rem', md: '3.5rem' },
                       fontWeight: 800,
                       mb: 3,
-                      color: '#DC2626'
+                      color: '#1E40AF'
                     }}
                   >
                     Pour les Clients
@@ -432,17 +431,17 @@ const Index = () => {
                           mb: 2.5,
                           p: 2.5,
                           borderRadius: 3,
-                          bgcolor: '#fef2f2',
-                          border: '1px solid #fee2e2',
+                          bgcolor: '#EFF6FF',
+                          border: '1px solid #DBEAFE',
                           transition: 'all 0.3s ease',
                           '&:hover': {
-                            bgcolor: '#fecaca',
+                            bgcolor: '#BFDBFE',
                             transform: 'translateX(5px)'
                           }
                         }}
                       >
-                        <CheckCircleIcon sx={{ color: '#DC2626', mr: 2 }} />
-                        <Typography sx={{ fontWeight: 500, color: '#7f1d1d' }}>
+                        <CheckCircleIcon sx={{ color: '#1E40AF', mr: 2 }} />
+                        <Typography sx={{ fontWeight: 500, color: '#1E3A8A' }}>
                           {feature}
                         </Typography>
                       </Box>
@@ -852,7 +851,7 @@ const Index = () => {
         sx={{ 
           py: { xs: 6, md: 8 },
           position: 'relative',
-          bgcolor: '#f0fdf4'
+          bgcolor: '#EFF6FF'
         }}
       >
         <Container maxWidth="lg">
@@ -862,8 +861,7 @@ const Index = () => {
                 <Box sx={{ animation: visibleSections.entreprise ? `${slideInLeft} 0.5s ease-out` : 'none' }}>
                   <Chip 
                     label="Pour les entreprises" 
-                    color="success" 
-                    sx={{ mb: 3, px: 2, py: 1, fontSize: '0.9rem', fontWeight: 600 }}
+                    sx={{ mb: 3, px: 2, py: 1, fontSize: '0.9rem', fontWeight: 600, bgcolor: '#DBEAFE', color: '#1E40AF' }}
                   />
                   <Typography
                     variant="h2"
@@ -871,7 +869,7 @@ const Index = () => {
                       fontSize: { xs: '2.5rem', md: '3.5rem' },
                       fontWeight: 800,
                       mb: 3,
-                      color: '#059669'
+                      color: '#1E40AF'
                     }}
                   >
                     Pour les Entreprises
@@ -900,17 +898,17 @@ const Index = () => {
                           mb: 2.5,
                           p: 2.5,
                           borderRadius: 3,
-                          bgcolor: '#f0fdf4',
-                          border: '1px solid #dcfce7',
+                          bgcolor: '#EFF6FF',
+                          border: '1px solid #DBEAFE',
                           transition: 'all 0.3s ease',
                           '&:hover': {
-                            bgcolor: '#bbf7d0',
+                            bgcolor: '#BFDBFE',
                             transform: 'translateX(5px)'
                           }
                         }}
                       >
-                        <CheckCircleIcon sx={{ color: '#059669', mr: 2 }} />
-                        <Typography sx={{ fontWeight: 500, color: '#065f46' }}>
+                        <CheckCircleIcon sx={{ color: '#1E40AF', mr: 2 }} />
+                        <Typography sx={{ fontWeight: 500, color: '#1E3A8A' }}>
                           {feature}
                         </Typography>
                       </Box>
@@ -925,13 +923,13 @@ const Index = () => {
                       px: 5,
                       py: 1.5,
                       borderRadius: '50px',
-                      bgcolor: '#059669',
+                      bgcolor: '#1E40AF',
                       fontSize: '1.1rem',
                       fontWeight: 600,
                       '&:hover': {
-                        bgcolor: '#047857',
+                        bgcolor: '#1E3A8A',
                         transform: 'translateY(-2px)',
-                        boxShadow: '0 10px 20px rgba(5, 150, 105, 0.3)'
+                        boxShadow: '0 10px 20px rgba(30, 64, 175, 0.3)'
                       },
                       transition: 'all 0.3s ease'
                     }}
@@ -959,7 +957,7 @@ const Index = () => {
                       backgroundImage: `url(${userTypes[2].image})`,
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
-                      boxShadow: '0 25px 50px rgba(5, 150, 105, 0.2)',
+                      boxShadow: '0 25px 50px rgba(30, 64, 175, 0.2)',
                       position: 'relative',
                       overflow: 'hidden',
                       '&::before': {
@@ -969,7 +967,7 @@ const Index = () => {
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        background: 'linear-gradient(45deg, rgba(5, 150, 105, 0.1) 0%, transparent 100%)'
+                        background: 'linear-gradient(45deg, rgba(30, 64, 175, 0.1) 0%, transparent 100%)'
                       }
                     }}
                   />
@@ -981,7 +979,7 @@ const Index = () => {
                       width: 180,
                       height: 180,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #10B981 0%, #34D399 100%)',
+                      background: 'linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1008,14 +1006,14 @@ const Index = () => {
                     width: 80, 
                     height: 80, 
                     borderRadius: '50%', 
-                    bgcolor: '#fef2f2', 
+                    bgcolor: '#EFF6FF', 
                     display: 'flex', 
                     alignItems: 'center', 
                     justifyContent: 'center',
                     mx: 'auto',
                     mb: 2
                   }}>
-                    <ShoppingBagIcon sx={{ fontSize: 40, color: '#DC2626' }} />
+                    <ShoppingBagIcon sx={{ fontSize: 40, color: '#1E40AF' }} />
                   </Box>
                   <Typography variant="h6" sx={{ fontWeight: 600, color: '#1e293b' }}>1. Client arrive</Typography>
                 </Box>
@@ -1026,7 +1024,7 @@ const Index = () => {
                     width: 120,
                     height: 120,
                     borderRadius: 3,
-                    border: '3px solid #059669',
+                    border: '3px solid #1E40AF',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1036,7 +1034,7 @@ const Index = () => {
                     animation: `${qrPulse} 2s infinite`
                   }}
                 >
-                  <QrCodeIcon sx={{ fontSize: 60, color: '#059669' }} />
+                  <QrCodeIcon sx={{ fontSize: 60, color: '#1E40AF' }} />
                   <Box
                     sx={{
                       position: 'absolute',
@@ -1044,7 +1042,7 @@ const Index = () => {
                       left: 0,
                       right: 0,
                       height: '3px',
-                      bgcolor: '#059669',
+                      bgcolor: '#1E40AF',
                       animation: `${keyframes`
                         0% { top: 0; opacity: 0.8; }
                         50% { opacity: 1; }
@@ -1061,14 +1059,14 @@ const Index = () => {
                     width: 80, 
                     height: 80, 
                     borderRadius: '50%', 
-                    bgcolor: '#f0fdf4', 
+                    bgcolor: '#EFF6FF', 
                     display: 'flex', 
                     alignItems: 'center', 
                     justifyContent: 'center',
                     mx: 'auto',
                     mb: 2
                   }}>
-                    <CheckCircleIcon sx={{ fontSize: 40, color: '#059669' }} />
+                    <CheckCircleIcon sx={{ fontSize: 40, color: '#1E40AF' }} />
                   </Box>
                   <Typography variant="h6" sx={{ fontWeight: 600, color: '#1e293b' }}>3. Validé</Typography>
                 </Box>
@@ -1295,7 +1293,7 @@ const Index = () => {
                     gap: 1
                   }}
                 >
-                  <ArrowForwardIcon sx={{ fontSize: 16, color: '#059669' }} />
+                  <ArrowForwardIcon sx={{ fontSize: 16, color: '#1E40AF' }} />
                   <Typography variant="body2" sx={{ color: '#94a3b8', '&:hover': { color: 'white' } }}>
                     Je suis une entreprise
                   </Typography>

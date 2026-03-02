@@ -97,7 +97,13 @@ class CarteClientViewSet(viewsets.ModelViewSet):
         if user.type == 'client':
             try:
                 client = Client.objects.get(user=user)
-                return CarteClient.objects.filter(client=client)
+                cartes = CarteClient.objects.filter(client=client)
+                
+                # Mettre à jour le statut des cartes expirées
+                for carte in cartes:
+                    carte.check_and_update_status()
+                
+                return cartes
             except Client.DoesNotExist:
                 return CarteClient.objects.none()
         elif user.type == 'entreprise':

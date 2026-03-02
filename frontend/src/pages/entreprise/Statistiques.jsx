@@ -14,7 +14,11 @@ import {
   TableHead,
   TableRow,
   LinearProgress,
-  CircularProgress
+  CircularProgress,
+  useMediaQuery,
+  useTheme,
+  Stack,
+  Divider
 } from '@mui/material'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import PeopleIcon from '@mui/icons-material/People'
@@ -26,6 +30,8 @@ const Statistiques = ({ user }) => {
   const [statistiques, setStatistiques] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
   useEffect(() => {
     fetchStatistiques()
@@ -136,43 +142,81 @@ const Statistiques = ({ user }) => {
                   Performance par Carte
                 </Typography>
 
-                <TableContainer component={Paper} sx={{ mb: 4 }}>
-                  <Table>
-                    <TableHead>
-                      <TableRow sx={{ bgcolor: '#059669' }}>
-                        <TableCell sx={{ color: 'white' }}>Carte</TableCell>
-                        <TableCell sx={{ color: 'white' }}>Nombre de Scans</TableCell>
-                        <TableCell sx={{ color: 'white' }}>Taux de Conversion</TableCell>
-                        <TableCell sx={{ color: 'white' }}>Performance</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {statistiques.cartes.map((carte) => (
-                        <TableRow key={carte.id} hover>
-                          <TableCell>
-                            <Typography fontWeight="medium">{carte.nom}</Typography>
-                          </TableCell>
-                          <TableCell>{carte.scans}</TableCell>
-                          <TableCell>{carte.conversion}</TableCell>
-                          <TableCell>
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                              <Box sx={{ width: '100%', mr: 1 }}>
-                                <LinearProgress 
-                                  variant="determinate" 
-                                  value={(carte.scans / Math.max(...statistiques.cartes.map(c => c.scans), 1)) * 100}
-                                  sx={{ height: 10, borderRadius: 5 }}
-                                />
-                              </Box>
-                              <Typography variant="body2">
-                                {Math.round((carte.scans / Math.max(...statistiques.cartes.map(c => c.scans), 1)) * 100)}%
-                              </Typography>
+                {isMobile ? (
+                  <Stack spacing={2} sx={{ mb: 4 }}>
+                    {statistiques.cartes.map((carte) => (
+                      <Card key={carte.id} sx={{ borderLeft: '4px solid #059669' }}>
+                        <CardContent sx={{ p: 2 }}>
+                          <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+                            {carte.nom}
+                          </Typography>
+                          <Divider sx={{ my: 1 }} />
+                          <Stack spacing={1.5}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <Typography variant="body2" color="text.secondary">Scans:</Typography>
+                              <Typography variant="body2" fontWeight="600">{carte.scans}</Typography>
                             </Box>
-                          </TableCell>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <Typography variant="body2" color="text.secondary">Conversion:</Typography>
+                              <Typography variant="body2" fontWeight="600">{carte.conversion}</Typography>
+                            </Box>
+                            <Box>
+                              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                                <Typography variant="body2" color="text.secondary">Performance:</Typography>
+                                <Typography variant="body2" fontWeight="600">
+                                  {Math.round((carte.scans / Math.max(...statistiques.cartes.map(c => c.scans), 1)) * 100)}%
+                                </Typography>
+                              </Box>
+                              <LinearProgress 
+                                variant="determinate" 
+                                value={(carte.scans / Math.max(...statistiques.cartes.map(c => c.scans), 1)) * 100}
+                                sx={{ height: 8, borderRadius: 5 }}
+                              />
+                            </Box>
+                          </Stack>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </Stack>
+                ) : (
+                  <TableContainer component={Paper} sx={{ mb: 4 }}>
+                    <Table>
+                      <TableHead>
+                        <TableRow sx={{ bgcolor: '#059669' }}>
+                          <TableCell sx={{ color: 'blue' }}>Carte</TableCell>
+                          <TableCell sx={{ color: 'blue' }}>Nombre de Scans</TableCell>
+                          <TableCell sx={{ color: 'blue' }}>Taux de Conversion</TableCell>
+                          <TableCell sx={{ color: 'blue' }}>Performance</TableCell>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
+                      </TableHead>
+                      <TableBody>
+                        {statistiques.cartes.map((carte) => (
+                          <TableRow key={carte.id} hover>
+                            <TableCell>
+                              <Typography fontWeight="medium">{carte.nom}</Typography>
+                            </TableCell>
+                            <TableCell>{carte.scans}</TableCell>
+                            <TableCell>{carte.conversion}</TableCell>
+                            <TableCell>
+                              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                <Box sx={{ width: '100%', mr: 1 }}>
+                                  <LinearProgress 
+                                    variant="determinate" 
+                                    value={(carte.scans / Math.max(...statistiques.cartes.map(c => c.scans), 1)) * 100}
+                                    sx={{ height: 10, borderRadius: 5 }}
+                                  />
+                                </Box>
+                                <Typography variant="body2">
+                                  {Math.round((carte.scans / Math.max(...statistiques.cartes.map(c => c.scans), 1)) * 100)}%
+                                </Typography>
+                              </Box>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                )}
               </>
             )}
 

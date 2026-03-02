@@ -23,6 +23,7 @@ import AddIcon from '@mui/icons-material/Add'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import { keyframes } from '@emotion/react'
 import api from '../../services/api'
+import CarteDisplay from '../../components/CarteDisplay'
 
 const floatAnimation = keyframes`
   0%, 100% {
@@ -122,17 +123,17 @@ const Communaute = ({ user }) => {
                   <Grid item xs={12} md={4} key={index}>
                     <Paper
                       sx={{
-                        p: 3,
+                        p: 2,
                         bgcolor: 'rgba(255, 255, 255, 0.1)',
                         backdropFilter: 'blur(10px)',
-                        borderRadius: 3,
+                        borderRadius: 2,
                         border: '1px solid rgba(255, 255, 255, 0.2)'
                       }}
                     >
-                      <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: stat.color }}>
+                      <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5, color: stat.color }}>
                         {stat.value}
                       </Typography>
-                      <Typography variant="body2" sx={{ opacity: 0.8, mb: 1 }}>
+                      <Typography variant="body2" sx={{ opacity: 0.8 }}>
                         {stat.label}
                       </Typography>
                       {stat.change && (
@@ -287,133 +288,22 @@ const Communaute = ({ user }) => {
               </Paper>
             ) : (
               <Grid container spacing={4}>
-                {cartes.map((carte, index) => {
-                  const getCardGradient = (type, nom) => {
-                    // Cartes de partenariat en vert
-                    if (nom?.toLowerCase().includes('partenariat')) {
-                      return 'linear-gradient(135deg, #059669 0%, #047857 100%)'
-                    }
-                    
-                    const gradients = {
-                      'standard': 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
-                      'vip': 'linear-gradient(135deg, #1f2937 0%, #4b5563 100%)',
-                      'premium': 'linear-gradient(135deg, #b45309 0%, #fbbf24 100%)'
-                    }
-                    return gradients[type?.toLowerCase()] || gradients['standard']
-                  }
-                  
-                  return (
-                    <Grid item xs={12} sm={7} md={5} key={carte.id}>
+                {cartes.map((carte, index) => (
+                    <Grid item xs={12} sm={6} md={4} key={carte.id}>
                       <Fade in timeout={800 + index * 200}>
-                        <Box 
-                          sx={{ 
-                            position: 'relative',
-                            height: 250,
-                            borderRadius: 3,
-                            background: getCardGradient(carte.type, carte.carte_template_nom || carte.entreprise_nom),
-                            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
-                            p: 3,
-                            color: 'white',
-                            overflow: 'hidden'
-                          }}
-                        >
-                          {/* Cercles décoratifs */}
-                          <Box sx={{ 
-                            position: 'absolute',
-                            width: 300,
-                            height: 300,
-                            borderRadius: '50%',
-                            background: 'rgba(255, 255, 255, 0.1)',
-                            top: -100,
-                            right: -100
-                          }} />
-                          <Box sx={{ 
-                            position: 'absolute',
-                            width: 200,
-                            height: 200,
-                            borderRadius: '50%',
-                            background: 'rgba(255, 255, 255, 0.08)',
-                            bottom: -50,
-                            left: -50
-                          }} />
-
-                          {/* QR Code */}
-                          <Box sx={{ 
-                            position: 'absolute',
-                            top: 20,
-                            right: 20,
-                            bgcolor: 'white',
-                            borderRadius: 2,
-                            p: 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}>
-                            <QrCodeIcon sx={{ color: '#000', fontSize: 40 }} />
-                          </Box>
-
-                          {/* Bouton Partager en bas à droite */}
-                          <Button
-                            variant="contained"
-                            startIcon={<ShareIcon />}
-                            sx={{ 
-                              position: 'absolute',
-                              bottom: 20,
-                              right: 20,
-                              bgcolor: 'rgba(255, 255, 255, 0.2)',
-                              color: 'white',
-                              px: 2,
-                              py: 1,
-                              borderRadius: 2,
-                              fontWeight: 600,
-                              '&:hover': { 
-                                bgcolor: 'rgba(255, 255, 255, 0.3)'
-                              },
-                              zIndex: 2
+                        <Box>
+                          <CarteDisplay 
+                            carte={{
+                              ...carte,
+                              nom: carte.carte_template_nom || carte.entreprise_nom,
+                              offre_nom: carte.offre_nom
                             }}
-                          >
-                            Partager
-                          </Button>
-
-                          {/* Contenu de la carte */}
-                          <Box sx={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                            <Box>
-                              <Chip 
-                                label={carte.statut === 'active' ? 'Active' : 'Inactive'} 
-                                color={carte.statut === 'active' ? 'success' : 'default'}
-                                size="small"
-                                sx={{ mb: 2 }}
-                              />
-                              <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-                                {carte.entreprise_nom || 'Entreprise'}
-                              </Typography>
-                              <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                                {carte.offre_nom || 'Offre'}
-                              </Typography>
-                            </Box>
-
-                            {/* Numéro de carte */}
-                            <Typography variant="h5" sx={{ letterSpacing: 4, fontWeight: 500, my: 2 }}>
-                              •••• •••• •••• {carte.id.toString().padStart(4, '0')}
-                            </Typography>
-
-                            {/* Informations bas de carte */}
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                              <Box>
-                                <Typography variant="caption" sx={{ opacity: 0.7, textTransform: 'uppercase', fontSize: '0.65rem' }}>
-                                  Scans
-                                </Typography>
-                                <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                                  {carte.scan_count || 0}
-                                </Typography>
-                              </Box>
-                            </Box>
-                          </Box>
+                            hidePrix={true}
+                          />
                         </Box>
                       </Fade>
                     </Grid>
-                  )
-                })}
+                ))}
               </Grid>
             )}
           </Grid>
