@@ -1,22 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AppBar, Toolbar, IconButton, Menu, MenuItem, Box, Typography, Button } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
+import { AppBar, Toolbar, IconButton, Menu, MenuItem, Box, Typography, Button, Container } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
-import HomeIcon from '@mui/icons-material/Home'
-import LoginIcon from '@mui/icons-material/Login'
-import PersonAddIcon from '@mui/icons-material/PersonAdd'
 
 const PublicNavbar = () => {
   const [anchorEl, setAnchorEl] = useState(null)
   const navigate = useNavigate()
-
-  const handleMenu = (event) => {
-    setAnchorEl(event.currentTarget)
-  }
-
-  const handleClose = () => {
-    setAnchorEl(null)
-  }
 
   const menuItems = [
     { label: 'Accueil', path: '/' },
@@ -26,44 +15,61 @@ const PublicNavbar = () => {
   ]
 
   return (
-    <AppBar position="static" sx={{ bgcolor: '#2D3748' }}>
-      <Toolbar>
-        <IconButton
-          size="large"
-          edge="start"
-          color="inherit"
-          aria-label="menu"
-          sx={{ mr: 2 }}
-          onClick={handleMenu}
-        >
-          <MenuIcon />
-        </IconButton>
-        
-        <Menu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl)}
-          onClose={handleClose}
-        >
-          {menuItems.map((item) => (
-            <MenuItem
-              key={item.path}
-              onClick={() => {
-                navigate(item.path)
-                handleClose()
-              }}
-            >
-              {item.label}
-            </MenuItem>
-          ))}
-        </Menu>
+    <AppBar position="sticky" elevation={0}>
+      <Container maxWidth="lg">
+        <Toolbar sx={{ px: { xs: 0.5, md: 1 }, gap: 1 }}>
+          <IconButton
+            size="large"
+            edge="start"
+            color="inherit"
+            aria-label="menu"
+            sx={{ display: { md: 'none' } }}
+            onClick={(event) => setAnchorEl(event.currentTarget)}
+          >
+            <MenuIcon />
+          </IconButton>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
-          <HomeIcon sx={{ mr: 1 }} />
-          <Typography variant="h6" component={Link} to="/" sx={{ color: 'white', textDecoration: 'none' }}>
+          <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
+            {menuItems.map((item) => (
+              <MenuItem
+                key={item.path}
+                onClick={() => {
+                  navigate(item.path)
+                  setAnchorEl(null)
+                }}
+              >
+                {item.label}
+              </MenuItem>
+            ))}
+          </Menu>
+
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 800, letterSpacing: '-0.03em', cursor: 'pointer' }}
+            onClick={() => navigate('/')}
+          >
             E_CARTES
           </Typography>
-        </Box>
-      </Toolbar>
+
+          <Box sx={{ ml: 'auto', display: { xs: 'none', md: 'flex' }, gap: 1 }}>
+            {menuItems.slice(1).map((item) => (
+              <Button
+                key={item.path}
+                onClick={() => navigate(item.path)}
+                color="inherit"
+                sx={{
+                  borderRadius: 999,
+                  px: 2,
+                  fontWeight: 700,
+                  '&:hover': { bgcolor: 'rgba(15, 118, 110, 0.08)' }
+                }}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </Box>
+        </Toolbar>
+      </Container>
     </AppBar>
   )
 }

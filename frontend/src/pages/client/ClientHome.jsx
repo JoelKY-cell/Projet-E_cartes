@@ -180,8 +180,8 @@ const ClientHome = () => {
                 <Paper
                   elevation={0}
                   sx={{
-                    p: 3,
-                    borderRadius: 3,
+                    p: 2,
+                    borderRadius: 2,
                     border: '1px solid #e5e7eb',
                     transition: 'all 0.3s ease',
                     '&:hover': {
@@ -191,14 +191,14 @@ const ClientHome = () => {
                   }}
                 >
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                    <Avatar sx={{ bgcolor: stat.bg, width: 48, height: 48 }}>
-                      <stat.icon sx={{ color: stat.color, fontSize: 24 }} />
+                    <Avatar sx={{ bgcolor: stat.bg, width: 40, height: 40 }}>
+                      <stat.icon sx={{ color: stat.color, fontSize: 20 }} />
                     </Avatar>
                   </Box>
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 0.5 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 0.5 }}>
                     {stat.value}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                  <Typography variant="caption" sx={{ color: '#6b7280' }}>
                     {stat.label}
                   </Typography>
                 </Paper>

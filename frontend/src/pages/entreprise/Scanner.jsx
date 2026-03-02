@@ -400,7 +400,7 @@ const Scanner = ({ user }) => {
             {/* Zone Scanner */}
             <Box
               sx={{
-                minHeight: { xs: 300, md: 400 },
+                minHeight: { xs: 250, md: 350 },
                 borderRadius: { xs: 2, md: 3 },
                 border: scanning ? 'none' : '2px dashed #cbd5e1',
                 display: 'flex',
@@ -426,7 +426,7 @@ const Scanner = ({ user }) => {
                     styles={{ 
                       container: { 
                         width: '100%', 
-                        height: isMobile ? '300px' : '400px',
+                        height: isMobile ? '250px' : '350px',
                         position: 'relative'
                       },
                       video: {
@@ -468,8 +468,8 @@ const Scanner = ({ user }) => {
                       flex: 1 
                     }}>
                       <Box sx={{
-                        width: { xs: 180, md: 250 },
-                        height: { xs: 180, md: 250 },
+                        width: { xs: 150, md: 200 },
+                        height: { xs: 150, md: 200 },
                         border: { xs: '3px solid rgba(255, 255, 255, 0.7)', md: '4px solid rgba(255, 255, 255, 0.7)' },
                         borderRadius: 2,
                         position: 'relative'
@@ -565,7 +565,7 @@ const Scanner = ({ user }) => {
                 </Box>
               ) : (
                 <Box sx={{ textAlign: 'center', p: 4 }}>
-                  <CameraAltIcon sx={{ fontSize: 80, color: '#64748b', mb: 3 }} />
+                  <CameraAltIcon sx={{ fontSize: 60, color: '#64748b', mb: 2 }} />
                   <Typography variant="h6" gutterBottom>
                     Prêt à scanner
                   </Typography>

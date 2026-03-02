@@ -15,7 +15,7 @@ import BusinessIcon from '@mui/icons-material/Business'
 import PersonIcon from '@mui/icons-material/Person'
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 
-const DRAWER_WIDTH = 180
+const DRAWER_WIDTH = 240
 
 const AuthNavbar = ({ user, onLogout }) => {
   const [mobileOpen, setMobileOpen] = useState(false)

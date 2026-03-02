@@ -1,90 +1,97 @@
-#  Démarrage Rapide - Test du Système d'Achat
+# 🚀 DÉMARRAGE RAPIDE - E_CARTES
 
-##  Installation Express (5 minutes)
+## ✅ Modifications Effectuées
 
-### 1. Backend
+1. **Expiration automatique** des partenariats et cartes
+2. **Correction du calcul de durée** (1 jour = 1 jour, pas 1 mois)
+3. **Vérification du statut** lors du scan (cartes expirées rejetées)
+4. **Nouvelle charte graphique** appliquée (Orange, Bleu nuit, Vert)
+
+---
+
+## 🧪 Test Rapide
+
+### Backend
 ```bash
 cd backend
-pip install qrcode pillow
-python manage.py runserver 192.168.43.35:8000
+python manage.py check_expirations
 ```
+**Résultat attendu**: `0 cartes et 0 partenariats mis à jour`
 
-### 2. Frontend
+### Frontend
 ```bash
 cd frontend
 npm run dev
 ```
+**Vérifier**: Couleurs orange (#F9A826) pour les boutons
 
-##  Test Rapide (2 minutes)
+---
 
-### Étape 1 : Créer une carte (Entreprise)
-1. Ouvrir http://localhost:5173
-2. Se connecter : `entreprise@test.com` / `test123`
-3. Menu → Cartes → Créer une carte
-4. Remplir : Type=standard, Prix=5000, Statut=active
-5. Sauvegarder
+## 📚 Documentation
 
-### Étape 2 : Acheter la carte (Client)
-1. Se déconnecter
-2. Créer un compte client ou se connecter
-3. Menu → Cartes d'Entreprises
-4. Cliquer sur "Acheter"
-5. Message : "Achat validé !"
+| Fichier | Description |
+|---------|-------------|
+| `RESUME.md` | Résumé complet des modifications |
+| `GUIDE_TEST.md` | Guide de test détaillé |
+| `CHANGEMENTS.md` | Documentation technique |
+| `backend/COMMANDES.md` | Documentation des commandes |
+| `LISTE_MODIFICATIONS.md` | Liste de tous les fichiers modifiés |
 
-### Étape 3 : Voir le QR Code
-1. Menu → Mes Cartes
-2. Cliquer sur "Afficher la carte"
-3. Le QR code s'affiche !
+---
 
-### Étape 4 : Scanner (Entreprise)
-1. Se reconnecter en entreprise
-2. Menu → Scanner
-3. Scanner le QR code ou entrer le code
-4. Entrer montant : 10000
-5. Valider 
-6. Réduction appliquée automatiquement !
+## 🎯 Commandes Principales
 
-## Vérifications
-
-- [ ] La carte apparaît dans "Mes Cartes" après achat
-- [ ] Le QR code est visible et unique
-- [ ] Le scan fonctionne et applique la réduction
-- [ ] Les statistiques sont mises à jour (scan_count, utilisations_restantes)
-- [ ] Une notification est créée pour le client
-
-## Résultat attendu
-
-```
-Client achète → QR généré → Carte dans "Mes Cartes" → 
-Entreprise scanne → Réduction appliquée → Statistiques mises à jour
-```
-
-## Problème ?
-
-### Erreur "Module qrcode not found"
 ```bash
-pip install qrcode pillow
+# Vérifier les expirations
+python manage.py check_expirations
+
+# Tester les fonctionnalités
+python manage.py test_expirations
+
+# Lancer le backend
+python manage.py runserver 192.168.43.35:8000
+
+# Lancer le frontend
+npm run dev
 ```
 
-### Les cartes ne s'affichent pas
-- Vérifier que le backend tourne sur port 8000
-- Vérifier l'URL dans `frontend/src/services/api.js`
+---
 
-### Le QR code ne s'affiche pas
-- Vérifier que `react-qr-code` est installé (déjà dans package.json)
-- Rafraîchir la page
+## 🎨 Nouvelle Charte Graphique
 
-## Support
+- **Orange**: `#F9A826` (Boutons primaires)
+- **Bleu Nuit**: `#1E2B3A` (Titres, sidebar)
+- **Vert**: `#27AE60` (Succès)
+- **Bleu Électrique**: `#2D9CDB` (Boutons secondaires)
+- **Rouge**: `#E74C3C` (Alertes)
 
-Voir les fichiers de documentation :
-- `INSTALLATION_ACHAT.md` - Installation détaillée
-- `SYSTEME_ACHAT.md` - Documentation complète
-- `TEST_ACHAT.md` - Tests détaillés
-- `RESUME_IMPLEMENTATION.md` - Résumé de l'implémentation
+---
 
-Bon test !
+## ✅ Checklist
 
-Signé Joel KY
+- [ ] Tester `python manage.py check_expirations`
+- [ ] Vérifier les couleurs dans le frontend
+- [ ] Créer un partenariat avec durée de 1 jour
+- [ ] Vérifier que 1 jour = 1 jour (pas 1 mois)
+- [ ] Tenter de scanner une carte expirée
+- [ ] Vérifier le message d'erreur
 
-+226 64993441
-joelkyras3@gmail.com
+---
+
+## 🔧 Automatisation (Optionnel)
+
+### Linux/Mac
+```bash
+# Ajouter dans crontab
+0 * * * * cd /path/to/backend && python manage.py check_expirations
+```
+
+### Windows
+Utiliser Task Scheduler pour exécuter toutes les heures:
+- Programme: `python.exe`
+- Arguments: `manage.py check_expirations`
+- Répertoire: `d:\Projet E_cartes\backend`
+
+---
+
+**Tout est prêt! 🎉**

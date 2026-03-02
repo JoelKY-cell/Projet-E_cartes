@@ -135,21 +135,21 @@ const Abonnements = ({ user }) => {
   }
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', py: 6 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', py: 3 }}>
         <Container maxWidth="lg">
-            <Box sx={{ mb: 6 }}>
-              <Typography variant="h3" sx={{ fontWeight: 700, color: '#111827', mb: 2 }}>
+            <Box sx={{ mb: 3 }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 0.5 }}>
                 Gérer votre abonnement
               </Typography>
-              <Typography variant="body1" sx={{ color: '#6b7280', fontSize: '1.1rem' }}>
-                Choisissez l'abonnement qui correspond le mieux à vos besoins. Vous pouvez changer d'abonnement à tout moment.
+              <Typography variant="caption" sx={{ color: '#6b7280' }}>
+                Choisissez l'abonnement qui correspond le mieux à vos besoins.
               </Typography>
             </Box>
 
-            {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
-            {success && <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>{success}</Alert>}
+            {error && <Alert severity="error" sx={{ mb: 2, borderRadius: 1.5, py: 0.5 }}>{error}</Alert>}
+            {success && <Alert severity="success" sx={{ mb: 2, borderRadius: 1.5, py: 0.5 }}>{success}</Alert>}
 
-            <Grid container spacing={4} sx={{ mb: 6 }}>
+            <Grid container spacing={2} sx={{ mb: 3 }}>
               {plans.map((plan) => {
                 const isActuel = plan.id === abonnementActuel
                 
@@ -160,27 +160,28 @@ const Abonnements = ({ user }) => {
                       sx={{
                         height: '100%',
                         position: 'relative',
-                        border: isActuel ? '3px solid #059669' : '1px solid #e5e7eb',
-                        borderRadius: 3,
-                        transform: plan.populaire ? 'scale(1.05)' : 'none',
+                        border: isActuel ? '2px solid #059669' : '1px solid #e5e7eb',
+                        borderRadius: 1.5,
                         transition: 'all 0.3s ease',
                         '&:hover': {
-                          transform: plan.populaire ? 'scale(1.05)' : 'translateY(-8px)',
-                          boxShadow: '0 20px 40px rgba(0,0,0,0.12)'
+                          transform: 'translateY(-2px)',
+                          boxShadow: '0 8px 16px rgba(0,0,0,0.08)'
                         }
                       }}
                     >
                       {plan.populaire && (
                         <Chip
-                          label="Le plus populaire"
+                          label="Populaire"
                           size="small"
                           sx={{
                             position: 'absolute',
-                            top: 16,
-                            right: 16,
+                            top: 8,
+                            right: 8,
                             bgcolor: '#059669',
                             color: 'white',
-                            fontWeight: 600
+                            fontWeight: 600,
+                            fontSize: '0.65rem',
+                            height: 20
                           }}
                         />
                       )}
@@ -192,35 +193,37 @@ const Abonnements = ({ user }) => {
                           size="small"
                           sx={{
                             position: 'absolute',
-                            top: 16,
-                            left: 16,
-                            fontWeight: 600
+                            top: 8,
+                            left: 8,
+                            fontWeight: 600,
+                            fontSize: '0.65rem',
+                            height: 20
                           }}
                         />
                       )}
 
-                      <CardContent sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" align="center" sx={{ fontWeight: 700, color: '#111827', mb: 2, mt: plan.populaire || isActuel ? 3 : 0 }}>
+                      <CardContent sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+                        <Typography variant="subtitle1" align="center" sx={{ fontWeight: 700, color: '#111827', mb: 0.5, mt: plan.populaire || isActuel ? 1.5 : 0 }}>
                           {plan.nom}
                         </Typography>
 
-                        <Typography variant="h3" align="center" sx={{ fontWeight: 700, color: '#059669', my: 3 }}>
+                        <Typography variant="h5" align="center" sx={{ fontWeight: 700, color: '#059669', my: 1.5 }}>
                           {plan.prix}
                         </Typography>
 
-                        <Typography variant="body2" color="textSecondary" align="center" sx={{ mb: 4 }}>
+                        <Typography variant="caption" color="textSecondary" align="center" sx={{ mb: 2, fontSize: '0.75rem' }}>
                           {plan.description}
                         </Typography>
 
-                        <List sx={{ flexGrow: 1, mb: 2 }}>
+                        <List sx={{ flexGrow: 1, mb: 1.5, py: 0 }}>
                           {plan.fonctionnalites.map((fonctionnalite, index) => (
-                            <ListItem key={index} sx={{ px: 0, py: 1 }}>
-                              <ListItemIcon sx={{ minWidth: 36 }}>
-                                <CheckCircleIcon sx={{ fontSize: 22, color: '#059669' }} />
+                            <ListItem key={index} sx={{ px: 0, py: 0.25 }}>
+                              <ListItemIcon sx={{ minWidth: 28 }}>
+                                <CheckCircleIcon sx={{ fontSize: 16, color: '#059669' }} />
                               </ListItemIcon>
                               <ListItemText 
                                 primary={fonctionnalite} 
-                                primaryTypographyProps={{ variant: 'body2', color: '#374151' }}
+                                primaryTypographyProps={{ variant: 'body2', fontSize: '0.8rem', color: '#374151' }}
                               />
                             </ListItem>
                           ))}
@@ -229,17 +232,17 @@ const Abonnements = ({ user }) => {
                         <Button
                           variant={isActuel ? "outlined" : "contained"}
                           fullWidth
-                          size="large"
+                          size="small"
                           sx={{
                             mt: 'auto',
-                            py: 1.5,
-                            borderRadius: 2,
+                            py: 0.75,
+                            borderRadius: 1,
                             bgcolor: isActuel ? 'transparent' : '#059669',
                             color: isActuel ? '#059669' : 'white',
                             borderColor: '#059669',
                             fontWeight: 600,
                             textTransform: 'none',
-                            fontSize: '1rem',
+                            fontSize: '0.85rem',
                             '&:hover': {
                               bgcolor: isActuel ? 'rgba(5, 150, 105, 0.08)' : '#047857',
                               borderColor: '#047857'
@@ -253,7 +256,7 @@ const Abonnements = ({ user }) => {
                           onClick={() => handleOpenDialog(plan.id)}
                           disabled={isActuel}
                         >
-                          {isActuel ? 'Abonnement actuel' : 'Choisir cet abonnement'}
+                          {isActuel ? 'Actuel' : 'Choisir'}
                         </Button>
                       </CardContent>
                     </Card>
@@ -262,65 +265,65 @@ const Abonnements = ({ user }) => {
               })}
             </Grid>
 
-            <Paper elevation={0} sx={{ p: 4, borderRadius: 3, border: '1px solid #e5e7eb', bgcolor: '#f0fdf4' }}>
-              <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 3 }}>
+            <Paper elevation={0} sx={{ p: 2, borderRadius: 1.5, border: '1px solid #e5e7eb', bgcolor: '#f0fdf4' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#111827', mb: 1.5 }}>
                 Informations sur votre abonnement
               </Typography>
-              <Grid container spacing={3}>
+              <Grid container spacing={1.5}>
                 <Grid item xs={12} md={3}>
-                  <Typography variant="body2" sx={{ color: '#6b7280', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#6b7280', mb: 0.25, display: 'block', fontSize: '0.7rem' }}>
                     Abonnement actuel
                   </Typography>
-                  <Typography variant="h6" sx={{ color: '#059669', fontWeight: 600 }}>
+                  <Typography variant="body2" sx={{ color: '#059669', fontWeight: 600, fontSize: '0.9rem' }}>
                     {plans.find(p => p.id === abonnementActuel)?.nom || 'Aucun'}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} md={3}>
-                  <Typography variant="body2" sx={{ color: '#6b7280', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#6b7280', mb: 0.25, display: 'block', fontSize: '0.7rem' }}>
                     Tarif
                   </Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 600, color: '#111827' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827', fontSize: '0.9rem' }}>
                     {plans.find(p => p.id === abonnementActuel)?.prix || 'N/A'}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} md={3}>
-                  <Typography variant="body2" sx={{ color: '#6b7280', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#6b7280', mb: 0.25, display: 'block', fontSize: '0.7rem' }}>
                     Fin de l'abonnement
                   </Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 600, color: '#111827' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827', fontSize: '0.9rem' }}>
                     {new Date(new Date().setMonth(new Date().getMonth() + 1)).toLocaleDateString('fr-FR')}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} md={3}>
-                  <Typography variant="body2" sx={{ color: '#6b7280', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#6b7280', mb: 0.25, display: 'block', fontSize: '0.7rem' }}>
                     Statut
                   </Typography>
-                  <Chip label="Actif" color="success" sx={{ fontWeight: 600 }} />
+                  <Chip label="Actif" color="success" size="small" sx={{ fontWeight: 600, height: 20, fontSize: '0.7rem' }} />
                 </Grid>
               </Grid>
             </Paper>
         </Container>
 
-        <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-          <DialogTitle sx={{ fontWeight: 700, fontSize: '1.5rem' }}>
+        <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1.5 } }}>
+          <DialogTitle sx={{ fontWeight: 700, fontSize: '1.1rem', pb: 1 }}>
             Changer d'abonnement
           </DialogTitle>
-          <DialogContent>
-            <Typography sx={{ mb: 2 }}>
+          <DialogContent sx={{ pt: 1 }}>
+            <Typography sx={{ mb: 0.5, fontSize: '0.9rem' }}>
               Êtes-vous sûr de vouloir passer à l'abonnement <strong>{plans.find(p => p.id === selectedPlan)?.nom}</strong> ?
             </Typography>
-            <Typography variant="body2" color="textSecondary">
+            <Typography variant="caption" color="textSecondary" sx={{ fontSize: '0.75rem' }}>
               Votre nouvel abonnement sera actif immédiatement.
             </Typography>
           </DialogContent>
-          <DialogActions sx={{ p: 3, pt: 0 }}>
-            <Button onClick={() => setOpenDialog(false)} sx={{ textTransform: 'none', fontWeight: 600 }}>
+          <DialogActions sx={{ p: 1.5, pt: 0 }}>
+            <Button onClick={() => setOpenDialog(false)} sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.85rem' }}>
               Annuler
             </Button>
             <Button 
               onClick={handleChangerAbonnement} 
               variant="contained"
-              sx={{ bgcolor: '#059669', textTransform: 'none', fontWeight: 600, px: 3, '&:hover': { bgcolor: '#047857' } }}
+              sx={{ bgcolor: '#059669', textTransform: 'none', fontWeight: 600, px: 2, fontSize: '0.85rem', '&:hover': { bgcolor: '#047857' } }}
             >
               Confirmer
             </Button>

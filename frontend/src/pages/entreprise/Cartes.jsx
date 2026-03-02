@@ -25,6 +25,7 @@ import AddIcon from '@mui/icons-material/Add'
 import QrCodeIcon from '@mui/icons-material/QrCode'
 import DeleteIcon from '@mui/icons-material/Delete'
 import api from '../../services/api'
+import CarteDisplay from '../../components/CarteDisplay'
 
 const Cartes = ({ user }) => {
   const [openDialog, setOpenDialog] = useState(false)
@@ -181,105 +182,12 @@ const Cartes = ({ user }) => {
             ) : (
               <Grid container spacing={3}>
                 {cartes.map((carte) => (
-                <Grid item xs={12} sm={7} md={5} key={carte.id}>
-                  <Box 
-                    sx={{ 
-                      position: 'relative',
-                      height: 250,
-                      borderRadius: 3,
-                      background: getCardGradient(carte.type, carte.nom),
-                      boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
-                      p: 3,
-                      color: 'white',
-                      overflow: 'hidden'
-                    }}
-                  >
-                    {/* Cercles décoratifs */}
-                    <Box sx={{ 
-                      position: 'absolute',
-                      width: 300,
-                      height: 300,
-                      borderRadius: '50%',
-                      background: 'rgba(255, 255, 255, 0.1)',
-                      top: -100,
-                      right: -100
-                    }} />
-                    <Box sx={{ 
-                      position: 'absolute',
-                      width: 200,
-                      height: 200,
-                      borderRadius: '50%',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      bottom: -50,
-                      left: -50
-                    }} />
-
-                    {/* QR Code */}
-                    <Box sx={{ 
-                      position: 'absolute',
-                      top: 20,
-                      right: 20,
-                      bgcolor: 'white',
-                      borderRadius: 2,
-                      p: 1,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}>
-                      <QrCodeIcon sx={{ color: '#000', fontSize: 40 }} />
-                    </Box>
-
-                    {/* Bouton supprimer en bas à droite */}
-                    <IconButton
-                      size="small"
-                      onClick={() => handleDelete(carte.id)}
-                      sx={{ 
-                        position: 'absolute',
-                        bottom: 20,
-                        right: 20,
-                        bgcolor: 'rgba(255, 255, 255, 0.2)',
-                        '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.3)' },
-                        zIndex: 2
-                      }}
-                    >
-                      <DeleteIcon sx={{ fontSize: 18, color: 'white' }} />
-                    </IconButton>
-
-                    {/* Contenu de la carte */}
-                    <Box sx={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                      <Box>
-                        <Chip 
-                          label={carte.statut === 'active' ? 'Active' : 'Inactive'} 
-                          color={carte.statut === 'active' ? 'success' : 'default'}
-                          size="small"
-                          sx={{ mb: 2 }}
-                        />
-                        <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-                          Carte {carte.type}
-                        </Typography>
-                        <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                          {carte.offre_nom || 'Offre'} sur tous les articles
-                        </Typography>
-                      </Box>
-
-                      {/* Numéro de carte */}
-                      <Typography variant="h5" sx={{ letterSpacing: 4, fontWeight: 500, my: 2 }}>
-                        •••• •••• •••• {carte.id.toString().padStart(4, '0')}
-                      </Typography>
-
-                      {/* Informations bas de carte */}
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <Box>
-                          <Typography variant="caption" sx={{ opacity: 0.7, textTransform: 'uppercase', fontSize: '0.65rem' }}>
-                            Prix
-                          </Typography>
-                          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                            {carte.prix ? `${carte.prix.toLocaleString()} FCFA` : 'Prix non défini'}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </Box>
-                  </Box>
+                <Grid item xs={12} sm={6} md={4} key={carte.id}>
+                  <CarteDisplay 
+                    carte={carte}
+                    showDelete={true}
+                    onDelete={handleDelete}
+                  />
                 </Grid>
                 ))}
               </Grid>

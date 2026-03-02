@@ -190,19 +190,24 @@ Projet E_cartes/
 - Design moderne avec gradients (bleu, noir, or)
 - QR codes uniques générés automatiquement
 - Numéros de carte formatés
-- Statut (active/inactive)
+- Statut (active/inactive/expiree)
+- **Expiration automatique** des cartes
+- Vérification du statut lors du scan
 
 ### Système de Partenariats
 - Demandes de partenariat
 - Acceptation avec définition du prix
-- Calcul automatique des commissions
+- Calcul automatique des commissions basé sur les transactions
 - Création automatique de cartes communautaires
+- **Expiration automatique** des partenariats
+- Désactivation automatique des cartes associées
 
 ### Système de Transactions
 - Scan de QR codes
 - Calcul automatique des réductions
 - Mise à jour des statistiques en temps réel
 - Notifications automatiques
+- Rejet des cartes expirées ou bloquées
 
 ### Système d'Abonnements
 - 3 plans : Basique, Pro, Entreprise
@@ -235,6 +240,40 @@ Projet E_cartes/
 - Breakpoints : 600px (mobile), 900px (tablet)
 - Adaptation automatique des layouts
 - QR codes redimensionnables
+
+## Commandes de Management
+
+### Vérification des Expirations
+```bash
+python manage.py check_expirations
+```
+Vérifie et met à jour automatiquement les statuts des cartes et partenariats expirés.
+
+### Test des Fonctionnalités
+```bash
+python manage.py test_expirations
+```
+Teste les fonctionnalités d'expiration et crée des données de test.
+
+### Automatisation (Recommandé)
+**Linux/Mac (Crontab)**:
+```bash
+0 * * * * cd /path/to/backend && python manage.py check_expirations
+```
+
+**Windows (Task Scheduler)**:
+- Programme: `python.exe`
+- Arguments: `manage.py check_expirations`
+- Répertoire: `d:\Projet E_cartes\backend`
+
+## Documentation Supplémentaire
+
+- `DEMARRAGE_RAPIDE.md` - Guide de démarrage rapide
+- `RESUME.md` - Résumé complet des modifications
+- `GUIDE_TEST.md` - Guide de test détaillé
+- `CHANGEMENTS.md` - Documentation technique des changements
+- `backend/COMMANDES.md` - Documentation des commandes de management
+- `LISTE_MODIFICATIONS.md` - Liste de tous les fichiers modifiés
 
 ## Auteur
 

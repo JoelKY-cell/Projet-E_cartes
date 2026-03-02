@@ -121,10 +121,10 @@ const Statistiques = ({ user }) => {
                   <Table>
                     <TableHead>
                       <TableRow sx={{ bgcolor: '#4F46E5' }}>
-                        <TableCell sx={{ color: 'white' }}>Entreprise</TableCell>
-                        <TableCell sx={{ color: 'white' }}>Nombre de Scans</TableCell>
-                        <TableCell sx={{ color: 'white' }}>Progression</TableCell>
-                        <TableCell sx={{ color: 'white' }}>Commissions</TableCell>
+                        <TableCell sx={{ color: 'blue' }}>Entreprise</TableCell>
+                        <TableCell sx={{ color: 'blue' }}>Nombre de Scans</TableCell>
+                        <TableCell sx={{ color: 'blue' }}>Progression</TableCell>
+                        <TableCell sx={{ color: 'blue' }}>Commissions</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>

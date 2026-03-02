@@ -25,8 +25,8 @@ const CarteDisplay = ({ carte, onDelete, showDelete = false, actionButton = null
     <Box 
       sx={{ 
         position: 'relative',
-        height: 250,
-        borderRadius: 3,
+        height: 220,
+        borderRadius: 2,
         background: getCardGradient(carte.type, carte.nom || carte.carte_template_nom),
         boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
         p: 3,
@@ -66,7 +66,7 @@ const CarteDisplay = ({ carte, onDelete, showDelete = false, actionButton = null
         alignItems: 'center',
         justifyContent: 'center'
       }}>
-        <QrCodeIcon sx={{ color: '#000', fontSize: 40 }} />
+        <QrCodeIcon sx={{ color: '#000', fontSize: 32 }} />
       </Box>
 
       {/* Bouton supprimer */}
@@ -108,7 +108,7 @@ const CarteDisplay = ({ carte, onDelete, showDelete = false, actionButton = null
             size="small"
             sx={{ mb: 2 }}
           />
-          <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
             Carte {carte.type}
           </Typography>
           <Typography variant="body2" sx={{ opacity: 0.9 }}>
@@ -117,7 +117,7 @@ const CarteDisplay = ({ carte, onDelete, showDelete = false, actionButton = null
         </Box>
 
         {/* Numéro de carte */}
-        <Typography variant="h5" sx={{ letterSpacing: 4, fontWeight: 500, my: 2 }}>
+        <Typography variant="body1" sx={{ letterSpacing: 2, fontWeight: 500, my: 0.5 }}>
           •••• •••• •••• {carte.id.toString().padStart(4, '0')}
         </Typography>
 

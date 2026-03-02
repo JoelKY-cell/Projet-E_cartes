@@ -76,12 +76,12 @@ const Historique = ({ user }) => {
                 <Table>
                   <TableHead>
                     <TableRow sx={{ bgcolor: '#DC2626' }}>
-                      <TableCell sx={{ color: 'white' }}>Date</TableCell>
-                      <TableCell sx={{ color: 'white' }}>Carte</TableCell>
-                      <TableCell sx={{ color: 'white' }}>Offre</TableCell>
-                      <TableCell sx={{ color: 'white' }}>Montant</TableCell>
-                      <TableCell sx={{ color: 'white' }}>Économie</TableCell>
-                      <TableCell sx={{ color: 'white' }}>Statut</TableCell>
+                      <TableCell sx={{ color: 'blue' }}>Date</TableCell>
+                      <TableCell sx={{ color: 'blue' }}>Carte</TableCell>
+                      <TableCell sx={{ color: 'blue' }}>Offre</TableCell>
+                      <TableCell sx={{ color: 'blue' }}>Montant</TableCell>
+                      <TableCell sx={{ color: 'blue' }}>Économie</TableCell>
+                      <TableCell sx={{ color: 'blue' }}>Statut</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>

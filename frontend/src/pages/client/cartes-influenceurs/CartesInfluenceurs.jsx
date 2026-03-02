@@ -92,7 +92,7 @@ const CartesInfluenceurs = ({ user }) => {
             {cartes.map((carte) => {
               const possede = isPossede(carte.id)
               return (
-              <Grid item xs={12} sm={7} md={5} key={carte.id}>
+              <Grid item xs={12} sm={6} md={4} key={carte.id}>
                 <CarteDisplay 
                   carte={carte}
                   actionButton={
